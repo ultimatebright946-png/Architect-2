@@ -347,6 +347,14 @@ function createCommands() {
     return `You forfeited the duel. ${other.name} wins.`;
   };
 
+  // Hunter commands from the old bot. Names already taken here are skipped (see commands/hunter.js).
+  const { addHunterCommands } = require('./hunter');
+  addHunterCommands(table);
+
+  // .menu - the list of commands.
+  const { menuText } = require('./menu');
+  table.menu = () => menuText(Object.keys(table));
+
   return table;
 }
 

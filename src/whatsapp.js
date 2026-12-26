@@ -1,18 +1,22 @@
-// WhatsApp connection via Baileys, plus the always-on AI replies and the anime news poll.
-// Not run against a live account yet: install with `npm install @whiskeysockets/baileys` on a machine with network access.
+// WhatsApp connection via Baileys, plus the AI replies, group link resolution and the anime news poll.
+// Not run against a live account yet: Baileys must be installed (`npm install`) on a machine with network access.
 const { createBot } = require('./index');
 const ai = require('./ai');
 const news = require('./game/anime_news');
+const groupLinks = require('./game/group_links');
 
 const NEWS_EVERY_MS = 30 * 60 * 1000;
 
-// Send new anime headlines to the news channel, then to the group, if those ids are set.
-function startNews(sock, { seen = new Set(), channel = process.env.ANN_CHANNEL, group = process.env.ANN_GROUP } = {}) {
+// Group IDs resolved from GAMBLE_GC, GUILDWAR_GC and ANN_GROUP. Filled in when the connection opens.
+const groups = { gamble: null, guildwar: null, news: null, errors: {} };
+
+// Post new anime headlines to the news group (resolved from ANN_GROUP), if one is set.
+function startNews(sock, { seen = new Set(), channel = process.env.ANN_CHANNEL } = {}) {
   const tick = async () => {
     try {
       const lines = await news.poll({ seen });
       for (const text of lines) {
-        for (const jid of [channel, group].filter(Boolean)) await sock.sendMessage(jid, { text });
+        for (const jid of [channel, groups.news].filter(Boolean)) await sock.sendMessage(jid, { text });
       }
     } catch (e) {
       console.error('anime news:', e.message);
@@ -28,8 +32,12 @@ async function start({ authDir = './auth', bot = createBot() } = {}) {
   const sock = makeWASocket({ auth: state, printQRInTerminal: true });
 
   sock.ev.on('creds.update', saveCreds);
-  sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
-    if (connection === 'open') startNews(sock);
+  sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
+    if (connection === 'open') {
+      Object.assign(groups, await groupLinks.resolveAll(sock));
+      console.log('[groups]', JSON.stringify({ gamble: groups.gamble, guildwar: groups.guildwar, news: groups.news, errors: groups.errors }));
+      startNews(sock);
+    }
     if (connection === 'close') {
       const code = lastDisconnect?.error?.output?.statusCode;
       if (code !== DisconnectReason.loggedOut) start({ authDir, bot });
@@ -44,7 +52,7 @@ async function start({ authDir = './auth', bot = createBot() } = {}) {
       const senderId = m.key.participant || jid;
       const sender = { id: senderId, number: senderId, name: m.pushName || 'Hunter' };
 
-      // Commands first; a message that is not a command goes to the AI.
+      // Commands first; a message that is not a command and asks a question goes to the AI.
       let reply = bot.handle(text, sender, {});
       if (reply === null && /@architect|\?$/i.test(text)) {
         reply = await ai.reply(text);
@@ -56,4 +64,4 @@ async function start({ authDir = './auth', bot = createBot() } = {}) {
   return sock;
 }
 
-module.exports = { start, startNews };
+module.exports = { start, startNews, groups };
