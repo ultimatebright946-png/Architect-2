@@ -8,6 +8,7 @@ const { getStand } = require('../data/stands');
 const { getBoss, BOSSES } = require('../data/bosses');
 const { getSpell } = require('../data/spells');
 const honor = require('../game/honor');
+const seatSkills = require('../data/seat_skills');
 
 function createExtra({ duels, challenges, matches, lobby }) {
   const t = {};
@@ -180,6 +181,41 @@ function createExtra({ duels, challenges, matches, lobby }) {
   add(['packages'], () => {
     const lines = shop.PACKAGES.map((p) => `${p.id}: ${p.btg} BTG = ${p.naira} naira`);
     return lines.join('\n') + '\nPay by bank transfer, then send .transfer <btg>.';
+  });
+
+  // ---------- monarch and ruler skills (seat holders only) ----------
+
+  const seatOf = (store, sender) => {
+    const me = store.player(sender.id, sender.name);
+    return me.seat ? seatSkills.getSeat(me.seat) : null;
+  };
+
+  // .seat_skills - list your seat's four skills.
+  add(['seat_skills'], ({ store, sender }) => {
+    const seat = seatOf(store, sender);
+    if (!seat) return 'Only monarchs and rulers have seat skills.';
+    return seat.skills.map((k, i) => `${i + 1}. ${k.name}${k.ult ? ' (ultimate)' : ''}: ${k.nerf}`).join('\n');
+  });
+
+  // .seat_skill <1-4> - in a duel: uses the skill in the fight (mana, cooldown in turns, ultimate once per fight).
+  // Outside a duel: normal skills only, with a cooldown in minutes. Ultimates only work in duels.
+  add(['seat_skill'], ({ store, sender, args, now }) => {
+    const seat = seatOf(store, sender);
+    if (!seat) return 'Only monarchs and rulers have seat skills.';
+    const k = seat.skills[Number(args[0]) - 1];
+    if (!k) return 'Usage: .seat_skill <1-4>';
+    if (duels.has(sender.id)) return act(store, sender, { type: 'seat', skill: k }) || 'You are not in a duel.';
+    if (k.ult) return `${k.name} only works in a duel, once per fight.`;
+    const me = vitals.ensure(store.player(sender.id, sender.name));
+    me.cooldowns = me.cooldowns || {};
+    const readyAt = me.cooldowns[k.name] || 0;
+    if (readyAt > now) return `${k.name} is on cooldown.`;
+    if (me.mana < k.mp) return `${k.name} needs ${k.mp} mana. You have ${me.mana}.`;
+    me.mana -= k.mp;
+    // Cooldown is in turns in duels; out of a duel we count it in minutes.
+    me.cooldowns[k.name] = now + k.cd * 60 * 1000;
+    store.save();
+    return `You used *${k.name}*. ${k.nerf}`;
   });
 
   return { table: t, act };

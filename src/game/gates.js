@@ -44,7 +44,7 @@ function breachGate(store, gateId, now = Date.now()) {
 
 // Current debuffs for a player, with expired ones dropped.
 function activeDebuffs(player, now = Date.now()) {
-  player.activeDebuffs = player.activeDebuffs.filter((d) => d.expires > now);
+  player.activeDebuffs = (player.activeDebuffs || []).filter((d) => d.expires > now);
   return player.activeDebuffs;
 }
 
