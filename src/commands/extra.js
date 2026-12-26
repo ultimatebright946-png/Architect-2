@@ -10,22 +10,45 @@ const { getSpell } = require('../data/spells');
 const honor = require('../game/honor');
 const seatSkills = require('../data/seat_skills');
 
+// Hunter details shown in .stats. Nothing here is hidden by privacy settings.
+function hunterLines(me) {
+  const hunter = require('../game/hunter');
+  const s = hunter.stats(me), ra = hunter.raceOf(me), cl = hunter.classOf(me), h = hunter.hunterOf(me);
+  return [
+    `Race: ${ra.name}   Combat class: ${cl.name}`,
+    `Affinity: ${h.affinity}   Potential: ${h.potential}%   Mana pool: ${h.manaPool}`,
+    `EVA ${s.eva}   Crit ${s.crit.toFixed(1)}%   Mana Stones ${h.stones}`,
+    `Stat points to spend: ${hunter.points(me)}   Power: ${hunter.power(me)}`,
+  ];
+}
+
 function createExtra({ duels, challenges, matches, lobby }) {
   const t = {};
   const add = (names, fn) => names.forEach((n) => (t[n] = fn));
 
   // ---------- classes & stats ----------
 
-  add(['class'], ({ store, sender, args }) => {
+  // .classes - your player classes (up to 5): add, remove or list.
+  add(['classes'], ({ store, sender, args }) => {
     const me = store.player(sender.id, sender.name);
     const [sub, ...rest] = args;
     let r;
     if (sub === 'add') r = classes.add(me, rest.join(' '));
     else if (sub === 'remove') r = classes.remove(me, rest.join(' '));
     else if (sub === 'list' || !sub) return `Your classes (${(me.classes || []).length}/${classes.MAX_CLASSES}): ${(me.classes || []).join(', ') || 'none'}`;
-    else return 'Usage: .class add|remove|list <name>';
+    else return 'Usage: .classes add|remove|list <name>';
     store.save();
     return r.msg;
+  });
+
+  // .class - your combat class (hunter). Use .class <name> to read about another one.
+  add(['class'], ({ store, sender, args }) => {
+    const hunter = require('../game/hunter');
+    const Combat = require('../data/combat_classes');
+    const q = args.join(' ');
+    const cl = q ? Combat.get(q) : hunter.classOf(store.player(sender.id, sender.name));
+    if (!cl) return '❌ Unknown combat class. See .combatclasses';
+    return [`${cl.icon} *${cl.name}*`, `🎯 ${cl.spec}`, `🧬 Passive: ${cl.passive}`, `⚠️ Weakness: ${cl.weak}`, `🌟 Ultimate: ${cl.ultimate.name} (Lv${cl.ultimate.lvl})`].join('\n');
   });
 
   // .stats - the full stat window: rank, speciality, class, stand level, Pokemon, HP and MP.
@@ -42,6 +65,7 @@ function createExtra({ duels, challenges, matches, lobby }) {
       `HP ${me.hp}/${vitals.maxHp(me)}   MP ${me.mana}/${vitals.maxMp(me)}`,
       `STR ${me.stats.str}  AGI ${me.stats.agi}  INT ${me.stats.int}  VIT ${me.stats.vit}  DEF ${me.stats.def}`,
       `Honor: ${honor.honorOf(me)}`,
+      ...hunterLines(me),
     ];
     store.save();
     return lines.join('\n');

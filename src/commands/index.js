@@ -94,7 +94,8 @@ function createCommands() {
     return `You cast *${spell.name}* (-${spell.mana} mana). Mana left: ${me.mana}.`;
   });
 
-  add(['skills'], ({ store, sender }) => {
+  // .learned - skills you discovered by moving (use with .use_skill). .skills now shows your fight skills.
+  add(['learned'], ({ store, sender }) => {
     const me = store.player(sender.id, sender.name);
     const known = me.progress?.skills || [];
     if (!known.length) return 'No skills yet. Move around with .move to discover some.';

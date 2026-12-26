@@ -5,8 +5,8 @@ const PREFIX = '.';
 
 // Section titles use the same small-caps style as the old bot.
 const SECTIONS = [
-  { icon: '🜏', title: 'ɢᴇɴᴇʀᴀʟ', cmds: ['menu', 'profile', 'stats', 'stand', 'awaken', 'class', 'claim_gift', 'xmas', 'newyear', 'forfeit'] },
-  { icon: '🌑', title: 'ʜᴜɴᴛᴇʀ', cmds: ['move', 'gate', 'hunt', 'pokemon', 'pokedex', 'spells', 'cast_spell', 'skills', 'use_skill'] },
+  { icon: '🜏', title: 'ɢᴇɴᴇʀᴀʟ', cmds: ['menu', 'profile', 'stats', 'stand', 'awaken', 'class', 'classes', 'claim_gift', 'xmas', 'newyear', 'forfeit'] },
+  { icon: '🌑', title: 'ʜᴜɴᴛᴇʀ', cmds: ['move', 'gate', 'hunt', 'pokemon', 'pokedex', 'spells', 'cast_spell', 'skills', 'learned', 'use_skill'] },
   { icon: '⚔️', title: 'ʙᴀᴛᴛʟᴇ', cmds: ['pvp', 'accept', 'decline', 'attack', 'pvp4', 'hit', 'boss'] },
   { icon: '👑', title: 'ᴍᴏɴᴀʀᴄʜ & ʀᴜʟᴇʀ sᴋɪʟʟs', cmds: ['seat_skills', 'seat_skill', 'setseat'] },
   { icon: '🌀', title: 'ᴜɴɪᴠᴇʀsᴇs', cmds: ['warp_universe', 'star_tl', 'star_info', 'create_universe', 'delete_universe', 'bring_back_universe', 'list_universe+', 'list_universe-'] },

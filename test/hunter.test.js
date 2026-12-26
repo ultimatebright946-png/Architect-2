@@ -76,3 +76,39 @@ test('hunter commands are added and report names already in use', () => {
   assert.ok(skipped.includes('hunter'));
   assert.equal(taken.hunter, existing);
 });
+
+test('.class shows the combat class, .classes manages player classes', async () => {
+  const { createStore } = require('../src/store');
+  const { createCommands } = require('../src/commands/index');
+  const table = createCommands();
+  const store = createStore(null);
+  const sender = { id: 'x1', name: 'Sung' };
+  const ctx = { store, sender, args: [], target: null };
+  const cls = table.class(ctx);
+  assert.match(cls, /\*/);                              // bold combat class name
+  assert.equal(table.classes({ ...ctx, args: ['add', 'Warrior'] }).includes('gained'), true);
+  assert.match(table.classes({ ...ctx, args: ['list'] }), /Warrior/);
+});
+
+test('.skills lists fight skills and .learned lists discovered skills', () => {
+  const { createStore } = require('../src/store');
+  const { createCommands } = require('../src/commands/index');
+  const table = createCommands();
+  const store = createStore(null);
+  const ctx = { store, sender: { id: 'x2', name: 'Jinwoo' }, args: [], target: null };
+  assert.match(table.skills(ctx), /Improve: \.upgradeskill/);
+  assert.equal(table.learned(ctx), 'No skills yet. Move around with .move to discover some.');
+});
+
+test('.stats shows the hunter lines and ignores privacy settings', () => {
+  const { createStore } = require('../src/store');
+  const { createCommands } = require('../src/commands/index');
+  const table = createCommands();
+  const store = createStore(null);
+  const me = store.player('x3', 'Beru');
+  me.privacy = { hidden: true, shown: [] };
+  const out = table.stats({ store, sender: { id: 'x3', name: 'Beru' }, args: [], target: null });
+  assert.match(out, /Race: /);
+  assert.match(out, /Combat class: /);
+  assert.match(out, /Stat points to spend/);
+});

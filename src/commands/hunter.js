@@ -74,7 +74,7 @@ function addHunterCommands(table) {
   });
   add(['combatclasses'], () => box('🎓', 'combat classes', Combat.LIST.map((k) => `${k.icon} ${k.name} - ${k.spec}`)));
 
-  add(['hunterskills'], ({ store, sender }) => {
+  add(['skills', 'hunterskills'], ({ store, sender }) => {
     const me = store.player(sender.id, sender.name);
     const list = hunter.skillList(me).slice(0, 70);
     return box('📜', 'skills', list.map((s, i) =>
