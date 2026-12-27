@@ -387,6 +387,9 @@ function createCommands() {
   require('./powers').addPowerCommands(table);
   require('./monarch_ops').addMonarchOpsCommands(table);
   require('./owner').addOwnerCommands(table);
+  require('./system').addSystemCommands(table);
+  require('./social_extra').addSocialExtraCommands(table);
+  require('./general_extra').addGeneralExtraCommands(table);
 
   // .menu - the list of commands.
   const { menuText } = require('./menu');

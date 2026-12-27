@@ -10,14 +10,16 @@ function fallback(text, rng = Math.random) {
   return FALLBACK[Math.floor(rng() * FALLBACK.length)];
 }
 
-async function askGroq(prompt, key, fetchFn) {
+const ARCH_SYSTEM = 'You are the Architect, a calm narrator in a Solo Leveling style RPG chat. Keep replies short.';
+
+async function askGroq(prompt, key, fetchFn, system = ARCH_SYSTEM) {
   const res = await fetchFn('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
     body: JSON.stringify({
       model: 'openai/gpt-oss-120b',
       messages: [
-        { role: 'system', content: 'You are the Architect, a calm narrator in a Solo Leveling style RPG chat. Keep replies short.' },
+        { role: 'system', content: system },
         { role: 'user', content: prompt },
       ],
     }),
@@ -27,11 +29,12 @@ async function askGroq(prompt, key, fetchFn) {
   return json.choices[0].message.content;
 }
 
-async function reply(text, { env = process.env, fetchFn = fetch, rng } = {}) {
+async function reply(text, { env = process.env, fetchFn = fetch, rng, persona } = {}) {
   const groq = env.GROQ_API_KEY;
   if (!groq) return fallback(text, rng);
+  const system = persona ? `You are ${persona}, a funny, sassy anime character chatting on WhatsApp. Reply short, in English, with emojis. Max 3 lines.` : ARCH_SYSTEM;
   try {
-    return await askGroq(text, groq, fetchFn);
+    return await askGroq(text, groq, fetchFn, system);
   } catch (e) {
     // Daily limit or outage: stay quiet-ish rather than crash.
     return fallback(text, rng);
