@@ -362,6 +362,7 @@ function createCommands() {
   require('./battle').addBattleCommands(table);
   require('./btg').addBtgCommands(table);
   require('./economy').addEconomyCommands(table);
+  require('./cards').addCardCommands(table);
 
   // .menu - the list of commands.
   const { menuText } = require('./menu');

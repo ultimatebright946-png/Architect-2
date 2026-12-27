@@ -3,6 +3,7 @@
 // Days follow Lagos time (UTC+1), where the game is run.
 const records = require('./records');
 const ledger = require('./ledger');
+const loans = require('./loans');
 
 const PLAY_DAILY_CAP = 5;        // BTG a player can earn from play each day (hunt wins, duel wins, dungeons)
 const DAILY_CLAIM = 1;           // .claimbtg pays this each day
@@ -19,8 +20,9 @@ function earnFromPlay(p, amount, now = Date.now()) {
   const paid = Math.max(0, Math.min(amount, PLAY_DAILY_CAP - r.btgToday));
   if (!paid) return 0;
   r.btgToday += paid;
-  p.btg = (p.btg || 0) + paid;
-  ledger.log(p, 'play', paid, 'Play reward', now);
+  const cut = loans.skim(p, paid, now);         // half goes to any open loan
+  p.btg = (p.btg || 0) + paid - cut;
+  ledger.log(p, 'play', paid - cut, 'Play reward', now);
   return paid;
 }
 
