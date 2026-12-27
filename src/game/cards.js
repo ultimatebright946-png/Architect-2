@@ -95,6 +95,16 @@ const wild = new Map();
 const WILD_TTL = 5 * 60 * 1000;
 function spawn(chat, id, now = Date.now()) {
   const card = (id && BY[id]) || random();
+  return register(chat, card, now);
+}
+
+// A wild card drawn from one rarity, used by the timed chat spawns.
+function spawnRarity(chat, rarity, now = Date.now()) {
+  const pool = CARDS.filter((c) => c.rarity === rarity);
+  return register(chat, pool[Math.floor(Math.random() * pool.length)], now);
+}
+
+function register(chat, card, now) {
   const code = Math.random().toString(16).slice(2, 8).toUpperCase();
   wild.set(code, { card, chat, until: now + WILD_TTL });
   return { code, card };
@@ -110,4 +120,4 @@ function claim(p, code, chat, now = Date.now()) {
   return { ok: true, card: s.card };
 }
 
-module.exports = { RARITY, PACK, CARDS, BY, find, label, random, give, owned, worth, remove, daily, sell, transfer, spawn, claim, deckOf };
+module.exports = { RARITY, PACK, CARDS, BY, find, label, random, give, owned, worth, remove, daily, sell, transfer, spawn, spawnRarity, claim, deckOf };

@@ -10,6 +10,7 @@ const discovery = require('../game/discovery');
 const universes = require('../game/universes');
 const honor = require('../game/honor');
 const events = require('../game/events');
+const stands = require('../game/stands');
 
 const PROFILE_FIELDS = ['rank', 'level', 'stats', 'stand', 'pokemon', 'btg', 'coins', 'zone', 'mana', 'spells', 'skills', 'universe'];
 const DEFAULT_MANA = 100;
@@ -41,7 +42,7 @@ function createCommands() {
     const visible = (field) => isOwner || who.privacy.shown.includes(field);
 
     if (visible('stats')) lines.push(`STR ${who.stats.str} AGI ${who.stats.agi} INT ${who.stats.int} VIT ${who.stats.vit} DEF ${who.stats.def}`);
-    if (visible('stand')) lines.push(`Stand: ${who.stand ? getStand(who.stand).name : 'none'}`);
+    if (visible('stand')) lines.push(`Stand: ${stands.standOf(who)?.name || 'none'}`);
     if (visible('pokemon')) lines.push(`Pokemon: ${who.pokemon.length}`);
     if (visible('btg')) lines.push(`BTG: ${who.btg}`);
     if (visible('coins')) lines.push(`Coins: ${who.coins}`);
@@ -59,14 +60,13 @@ function createCommands() {
   add(['stand'], ({ store, sender }) => {
     const me = store.player(sender.id, sender.name);
     if (!me.stand) return 'No stand yet.\nStands: ' + STANDS.map((s) => s.name).join(', ');
-    const s = getStand(me.stand);
-    return `*${s.name}* (${s.power})\n${s.ability}`;
+    return stands.standText(me);
   });
 
   // .awaken <stand_id> - a player may only take a stand once.
   add(['awaken'], ({ store, sender, args }) => {
     const me = store.player(sender.id, sender.name);
-    if (me.stand) return `You already have ${getStand(me.stand).name}.`;
+    if (me.stand) return `You already have ${stands.standOf(me).name}.`;
     const s = getStand(args[0]);
     if (!s) return 'Usage: .awaken <stand_id>\n' + STANDS.map((x) => x.id).join(', ');
     me.stand = s.id;
@@ -363,6 +363,15 @@ function createCommands() {
   require('./btg').addBtgCommands(table);
   require('./economy').addEconomyCommands(table);
   require('./cards').addCardCommands(table);
+  require('./bank').addBankCommands(table);
+  require('./guildwar').addGuildWarCommands(table);
+  require('./monarchadmin').addMonarchAdminCommands(table);
+  require('./social').addSocialCommands(table);
+  require('./reactions').addReactionCommands(table);
+  require('./general').addGeneralCommands(table);
+  require('./stands').addStandCommands(table);
+  require('./admin').addAdminCommands(table);
+  require('./theme').addThemeCommands(table);
 
   // .menu - the list of commands.
   const { menuText } = require('./menu');

@@ -4,7 +4,6 @@ const classes = require('../game/classes');
 const combat = require('../game/combat');
 const guilds = require('../game/guilds');
 const shop = require('../game/shop');
-const { getStand } = require('../data/stands');
 const { getBoss, BOSSES } = require('../data/bosses');
 const { getSpell } = require('../data/spells');
 const honor = require('../game/honor');
@@ -54,7 +53,7 @@ function createExtra({ duels, challenges, matches, lobby }) {
   // .stats - the full stat window: rank, speciality, class, stand level, Pokemon, HP and MP.
   add(['stats'], ({ store, sender }) => {
     const me = vitals.ensure(store.player(sender.id, sender.name));
-    const stand = me.stand ? getStand(me.stand) : null;
+    const stand = require('../game/stands').standOf(me);
     const lines = [
       `*${me.name}*`,
       `Rank: ${me.rank}   Level: ${me.level}`,

@@ -44,7 +44,7 @@ function addMonarchCommands(table) {
   add(['possess'], ({ store, sender, isOwner, target }) => {
     if (!target) return 'Tag a hunter: .possess @player';
     const r = monarchs.possess(store, me(store, sender), store.player(target.id, target.name), isOwner);
-    if (r.ok) store.save();
+    if (r.ok) { require('../game/eventlog').add(store, 'possess', target.name, sender.name, null); store.save(); }
     return r.msg;
   });
 
@@ -52,7 +52,7 @@ function addMonarchCommands(table) {
   add(['release'], ({ store, sender, isOwner, target }) => {
     if (!target) return 'Tag a vessel: .release @player';
     const r = monarchs.release(store, me(store, sender), store.player(target.id, target.name), isOwner);
-    if (r.ok) store.save();
+    if (r.ok) { require('../game/eventlog').add(store, 'release', target.name, sender.name, null); store.save(); }
     return r.msg;
   });
 

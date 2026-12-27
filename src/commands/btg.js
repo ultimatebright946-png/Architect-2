@@ -30,6 +30,19 @@ function addBtgCommands(table) {
     return `${head}🏆 *ACHIEVEMENTS*\n${achievements.list(p).join('\n')}`;
   });
 
+  // .equipbadge <name> - show one unlocked achievement as your badge.
+  add(['equipbadge'], ({ store, sender, args }) => {
+    const p = me(store, sender);
+    const unlocked = achievements.ACH.filter((a) => p.achievements?.[a.id]);
+    const q = args.join(' ').trim().toLowerCase();
+    if (!q) return `Your badges: ${unlocked.map((a) => a.name).join(', ') || 'none yet'}`;
+    const pick = unlocked.find((a) => a.name.toLowerCase() === q);
+    if (!pick) return 'You have not unlocked that achievement. Send .achievements to see yours.';
+    p.badge = pick.id;
+    store.save();
+    return `🎖️ Equipped *${pick.name}*`;
+  });
+
   return { skipped };
 }
 

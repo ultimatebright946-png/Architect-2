@@ -77,9 +77,16 @@ function addHunterCommands(table) {
   add(['skills', 'hunterskills'], ({ store, sender }) => {
     const me = store.player(sender.id, sender.name);
     const list = hunter.skillList(me).slice(0, 70);
-    return box('📜', 'skills', list.map((s, i) =>
+    const lines = list.map((s, i) =>
       `${i + 1}. ${s.unlocked ? '✅' : `🔒Lv${s.lvl}`} *${s.name}* [${s.sys}] ${s.mp}MP x${s.pow} Lv${s.slvl}`)
-      .concat(['', 'Improve: .upgradeskill <name or number>']));
+      .concat(['', 'Improve: .upgradeskill <name or number>']);
+    // A monarch or ruler also sees their seat powers. These are hidden from the menu but listed here.
+    const seat = require('../game/monarchs').seatSkillsOf(me);
+    if (seat) {
+      lines.push('', `👑 *${seat.title}* powers (use .seat_skill <1-4>):`);
+      seat.skills.forEach((k, i) => lines.push(`${i + 1}. *${k.name}*${k.ult ? ' (ultimate)' : ''}: ${k.nerf}`));
+    }
+    return box('📜', 'skills', lines);
   });
 
   add(['upgradeskill', 'skillup'], ({ store, sender, args }) => {

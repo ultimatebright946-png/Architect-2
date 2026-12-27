@@ -25,7 +25,7 @@ function addEconomyCommands(table) {
 
   add(['balance', 'bal', 'wallet'], ({ store, sender }) => {
     const p = me(store, sender);
-    return `💰 Wallet: *${p.btg || 0} BTG*\n💎 Gems: *${p.gems || 0}*\n🪙 Gold: *${p.coins || 0}*`;
+    return `💰 Wallet: *${p.btg || 0} BTG*\n🏦 Bank: *${require('../game/bank').balance(p)} BTG*\n💎 Gems: *${p.gems || 0}*\n🪙 Gold: *${p.coins || 0}*`;
   });
 
   add(['me'], (ctx) => (table.profile ? table.profile(ctx) : 'Use .profile'));

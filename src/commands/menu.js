@@ -1,19 +1,38 @@
 // .menu - laid out like the old bot's menu: boxed sections, one command per row, and a header block.
-// Only commands that exist in the live registry are shown, so a listed command can never be missing.
+// Every command is listed under a section. HIDDEN commands still work but are not shown on the menu.
 const VERSION = '0.1.0';
 const PREFIX = '.';
 
 // Section titles use the same small-caps style as the old bot.
 const SECTIONS = [
-  { icon: '🜏', title: 'ɢᴇɴᴇʀᴀʟ', cmds: ['menu', 'profile', 'stats', 'stand', 'awaken', 'class', 'classes', 'claim_gift', 'xmas', 'newyear', 'forfeit'] },
-  { icon: '🌑', title: 'ʜᴜɴᴛᴇʀ', cmds: ['move', 'gate', 'hunt', 'pokemon', 'pokedex', 'spells', 'cast_spell', 'skills', 'learned', 'use_skill'] },
-  { icon: '⚔️', title: 'ʙᴀᴛᴛʟᴇ', cmds: ['pvp', 'accept', 'decline', 'attack', 'pvp4', 'hit', 'boss'] },
-  { icon: '👑', title: 'ᴍᴏɴᴀʀᴄʜ & ʀᴜʟᴇʀ sᴋɪʟʟs', cmds: ['seat_skills', 'seat_skill', 'setseat', 'setmonarch', 'monarchs', 'seat', 'possess', 'release', 'vessels', 'grantmoney', 'setlevel', 'setrank', 'setrace', 'setclass', 'grantpower', 'heal'] },
-  { icon: '🌀', title: 'ᴜɴɪᴠᴇʀsᴇs', cmds: ['warp_universe', 'star_tl', 'star_info', 'create_universe', 'delete_universe', 'bring_back_universe', 'list_universe+', 'list_universe-'] },
-  { icon: '🏰', title: 'ɢᴜɪʟᴅs', cmds: ['guild'] },
-  { icon: '🏆', title: 'ᴀᴄʜɪᴇᴠᴇᴍᴇɴᴛs & ʙᴛɢ', cmds: ['achievements', 'claimbtg', 'earnbtg'] },
-  { icon: '🪙', title: 'ᴇᴄᴏɴᴏᴍʏ', cmds: ['cards', 'cardpack', 'carddaily', 'claim', 'cardinfo', 'sellcard', 'givecard', 'cardtop', 'loan', 'repay', 'debt', 'rob', 'balance', 'daily', 'work', 'give', 'transactions', 'miners', 'mine', 'collect', 'shop', 'buy', 'inventory', 'use', 'transfer', 'approve', 'reject', 'armour', 'buy_armour', 'gshop', 'gbuy', 'packages'] },
+  { icon: '🜏', title: 'ɢᴇɴᴇʀᴀʟ', cmds: ['menu', 'help', 'howto', 'tutorial', 'start', 'guide', 'ping', 'alive', 'uptime', 'runtime', 'owner', 'commands', 'support', 'ai', 'ask', 'chat', 'calc', 'math', 'register'] },
+  { icon: '🔗', title: 'ɢʀᴏᴜᴘ ʟɪɴᴋs', cmds: ['officialgc', 'group', 'community', 'communitygc', 'botgc'] },
+  { icon: '👤', title: 'ᴘʀᴏꜰɪʟᴇ & ʀᴀɴᴋs', cmds: ['profile', 'stats', 'status', 'hunter', 'hunterinfo', 'rank', 'exp', 'xp', 'level', 'top', 'toph', 'hunterboard', 'lb', 'leaderboard', 'class', 'classes', 'combatclass', 'combatclasses', 'hunterclass', 'race', 'myrace', 'allocate', 'addpoint', 'spend', 'mana', 'mp', 'claim_gift', 'xmas', 'newyear'] },
+  { icon: '🗿', title: 'sᴛᴀɴᴅs', cmds: ['stand', 'awaken', 'standawaken', 'standcreate', 'changestand', 'mystand', 'standinfo'] },
+  { icon: '🌑', title: 'ʜᴜɴᴛᴇʀ', cmds: ['move', 'gate', 'hunt', 'hunt1', 'dungeons', 'skills', 'skillup', 'upgradeskill', 'hunterskills', 'learned', 'spells', 'cast_spell', 'use_skill', 'skillgen', 'genskills', 'minerals'] },
+  { icon: '🐾', title: 'ᴘᴏᴋᴇᴍᴏɴ', cmds: ['pokemon', 'pokedex'] },
+  { icon: '⚔️', title: 'ʙᴀᴛᴛʟᴇ', cmds: ['pvp', 'accept', 'decline', 'attack', 'pvp4', 'hit', 'boss', 'fight', 'fightstatus', 'battlestatus', 'forfeit', 'punch', 'kick', 'slash', 'parry', 'dodge', 'jump', 'block', 'counter', 'charge', 'skill', 'ultimate', 'retreat', 'finish'] },
+  { icon: '🌀', title: 'ᴜɴɪᴠᴇʀsᴇs', cmds: ['warp_universe', 'star_tl', 'star_info', 'create_universe', 'delete_universe', 'bring_back_universe', 'list_universe+', 'list_universe-', 'concepts', 'deleteconcept', 'restoreconcept'] },
+  { icon: '🏰', title: 'ɢᴜɪʟᴅs & ɢᴜɪʟᴅ ᴡᴀʀs', cmds: ['guild', 'guildwar', 'guildwars', 'gwar', 'gwars'] },
+  { icon: '🛡️', title: 'ɢʀᴏᴜᴘ ᴀᴅᴍɪɴ', cmds: ['infogc', 'groupinfo', 'gcinfo', 'tagall', 'everyone', 'hidetag', 'remove', 'add', 'promote', 'demote', 'mute', 'silence', 'unmute', 'warn', 'close', 'lock', 'open', 'unlock', 'link', 'invite', 'antilink', 'welcome', 'setwelcome', 'flag', 'flaglist', 'out', 'registerall', 'announceall', 'scanhunters'] },
+  { icon: '🎨', title: 'ᴛʜᴇᴍᴇs & ᴠɪᴇᴡ ᴏɴᴄᴇ', cmds: ['vt', 'settheme', 'setwallpaper', 'resettheme'] },
+  { icon: '🎭', title: 'ꜰᴜɴ & ʀᴇᴀᴄᴛɪᴏɴs', cmds: ['joke', 'fact', 'quote', 'dice', 'roll', 'flip', 'coin', '8ball', 'kill', 'gay', 'murder', 'hug', 'kiss', 'slap', 'pat', 'cuddle', 'bite', 'poke', 'wave', 'shoot', 'bonk', 'yeet', 'highfive', 'handhold', 'tickle', 'feed', 'cute', 'smart', 'dumb', 'lucky', 'unlucky', 'aura', 'rizz', 'straight', 'sigma', 'alpha', 'beta', 'simp', 'goon', 'delulu', 'downbad', 'npc', 'baddie', 'les', 'afk', 'away', 'brb'] },
+  { icon: '🎵', title: 'ᴍᴜsɪᴄ & ᴍᴇᴅɪᴀ', cmds: ['song', 'music', 'ytmp3', 'play'] },
+  { icon: '🪙', title: 'ᴇᴄᴏɴᴏᴍʏ', cmds: ['balance', 'bal', 'wallet', 'me', 'daily', 'work', 'give', 'pay', 'send', 'transactions', 'tx', 'history', 'statement', 'miners', 'mine', 'collect', 'shop', 'store', 'buy', 'inventory', 'inv', 'bag', 'use', 'transfer', 'approve', 'reject', 'armour', 'buy_armour', 'sell', 'weapons', 'forge', 'equip', 'wield', 'equipweapon', 'gshop', 'gbuy', 'packages', 'bank', 'deposit', 'dep', 'withdraw', 'wd', 'borrow', 'loan', 'repay', 'payloan', 'debt', 'myloan', 'rob'] },
+  { icon: '🃏', title: 'ᴄᴀʀᴅs', cmds: ['cards', 'mycards', 'cardpack', 'buypack', 'carddaily', 'freecard', 'claim', 'card', 'cardinfo', 'sellcard', 'givecard', 'cardtop'] },
+  { icon: '🏆', title: 'ʙᴛɢ & ᴀᴄʜɪᴇᴠᴇᴍᴇɴᴛs', cmds: ['dailybtg', 'claimbtg', 'earnbtg', 'btgways', 'achievements', 'achievement', 'badges', 'equipbadge'] },
+  { icon: '📢', title: 'sᴛᴀꜰꜰ & ᴇᴠᴇɴᴛs', cmds: ['announce', 'systemmsg', 'spawn', 'spawncard', 'spawnboss', 'worldboss', 'spawndungeon', 'opengate', 'grantxp', 'givexp', 'givegold', 'restore', 'monitor', 'inspect', 'grantmonarch', 'removemonarch', 'removeruler', 'dismissmonarch', 'monarchinfo', 'possesslog', 'hunterlog'] },
+  { icon: '👑', title: 'ᴄʀᴇᴀᴛᴏʀ', cmds: ['creator', 'creatorpanel', 'godmode', 'giveall', 'setall', 'shutdown', 'resetworld', 'heavens_decree', 'revive'] },
 ];
+
+// Monarch and ruler commands and powers: they work, but they are not on the menu.
+const HIDDEN = new Set([
+  'seat_skills', 'seat_skill', 'setseat', 'setmonarch', 'monarchs', 'seat', 'seats', 'possess', 'possessed', 'release', 'vessels',
+  'grantmoney', 'setlevel', 'setrank', 'setrace', 'setclass', 'grantpower', 'heal', 'setruler', 'rulers',
+  'beastroar', 'swarmcall', 'frostbind', 'plaguetouch', 'ironwill', 'transfigure', 'whiteflame', 'dragonfear', 'arise',
+  'deathgrip', 'radiance', 'bountyharvest', 'timestop', 'gravitycrush', 'dreamveil', 'tidecall', 'thunderfall', 'hush',
+  'chaosbolt', 'realitywarp', 'fatebind', 'destinyweave', 'powerup',
+]);
 
 const SHOWN_NAME = { warp_universe: 'warp_universe_<number>', 'list_universe+': 'list_universe+', 'list_universe-': 'list_universe-' };
 
@@ -39,7 +58,7 @@ function menuText(allCommands) {
 
   const shown = new Set();
   for (const s of SECTIONS) {
-    const rows = s.cmds.filter((c) => have.has(c));
+    const rows = s.cmds.filter((c) => have.has(c) && !HIDDEN.has(c));
     if (!rows.length) continue;
     lines.push(box(s.icon, s.title));
     for (const c of rows) {
@@ -49,7 +68,8 @@ function menuText(allCommands) {
     lines.push('╰━━━━━━━━━━━━━╯', '');
   }
 
-  const other = allCommands.filter((c) => !shown.has(c));
+  // Anything not in a section and not hidden still gets listed, so no command goes missing.
+  const other = allCommands.filter((c) => !shown.has(c) && !HIDDEN.has(c));
   if (other.length) {
     lines.push(box('📦', 'ᴏᴛʜᴇʀ'));
     for (const c of other) lines.push(`┃ 𖤓 ${PREFIX}${c}`);
@@ -60,4 +80,4 @@ function menuText(allCommands) {
   return lines.join('\n');
 }
 
-module.exports = { menuText, SECTIONS };
+module.exports = { menuText, SECTIONS, HIDDEN };

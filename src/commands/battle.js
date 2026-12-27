@@ -4,6 +4,7 @@
 const battle = require('../game/battle');
 const vitals = require('../game/vitals');
 const records = require('../game/records');
+const guildwar = require('../game/guildwar');
 const btg = require('../game/btg');
 
 const MOVES = ['punch', 'kick', 'slash', 'parry', 'dodge', 'jump', 'block', 'counter', 'charge', 'skill', 'ultimate', 'retreat', 'finish'];
@@ -37,6 +38,12 @@ function addBattleCommands(table) {
       if (q) { vitals.refill(q); q.statuses = []; }
     });
   };
+  // After a duel ends, a guild war matchup may be recorded and the next one starts. Returns the text to append.
+  const warNote = (store, r) => {
+    if (!r || !r.done || !r.winnerId) return '';
+    const out = guildwar.onDuelEnd(store, r.winnerId, r.loserId);
+    return out ? `\n\n${out.text}` : '';
+  };
   const lookup = (store) => (id) => store.data.players[id];
 
   table.pvp = ({ store, sender, target }) => {
@@ -56,8 +63,9 @@ function addBattleCommands(table) {
   table.attack = ({ store, sender }) => {
     const r = battle.act(store.player(sender.id, sender.name), 'punch', '');
     refillBoth(store, r);
+    const note = warNote(store, r);
     store.save();
-    return r.text;
+    return r.text + note;
   };
   const coreForfeit = table.forfeit;          // the existing forfeit, used when no fight is running
   table.forfeit = (ctx) => {
@@ -65,16 +73,18 @@ function addBattleCommands(table) {
     if (!battle.fightOf(p.id)) return coreForfeit(ctx);
     const r = battle.forfeit(p);
     if (r.result) refillBoth(ctx.store, r.result);
+    const note = r.result ? warNote(ctx.store, r.result) : '';
     ctx.store.save();
-    return r.ok ? r.text : r.msg;
+    return r.ok ? r.text + note : r.msg;
   };
 
   MOVES.forEach((move) => {
     add([move], ({ store, sender, args }) => {
       const r = battle.act(me(store, sender), move, args.join(' '));
       refillBoth(store, r);
+      const note = warNote(store, r);
       store.save();
-      return r.text;
+      return r.text + note;
     });
   });
 

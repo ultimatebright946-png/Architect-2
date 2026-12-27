@@ -7,6 +7,36 @@ const { createBot } = require('./index');
 const ai = require('./ai');
 const news = require('./game/anime_news');
 const groupLinks = require('./game/group_links');
+const spawns = require('./game/spawns');
+const outbox = require('./game/outbox');
+const groupops = require('./game/groupops');
+const themes = require('./game/themes');
+let spawnTimer = null;
+let outTimer = null;
+
+const META_TTL_MS = 60 * 1000;
+const metaCache = new Map();
+const num = (id) => String(id || '').split('@')[0].split(':')[0];
+
+// Group facts the admin commands need: subject, members, admins, whether the bot is admin. Cached for a minute.
+async function groupInfo(sock, jid) {
+  const hit = metaCache.get(jid);
+  if (hit && Date.now() - hit.at < META_TTL_MS) return hit.info;
+  const m = await sock.groupMetadata(jid).catch(() => null);
+  if (!m) return null;
+  const me = num(sock.user?.id);
+  const members = m.participants.map((p) => p.id);
+  const info = {
+    subject: m.subject,
+    size: members.length,
+    members,
+    admins: m.participants.filter((p) => p.admin).map((p) => p.id),
+    botAdmin: m.participants.some((p) => num(p.id) === me && p.admin),
+    announce: !!m.announce,
+  };
+  metaCache.set(jid, { at: Date.now(), info });
+  return info;
+}
 
 const NEWS_EVERY_MS = 30 * 60 * 1000;
 
@@ -30,7 +60,7 @@ function startNews(sock, { seen = new Set(), channel = process.env.ANN_CHANNEL }
 }
 
 async function start({ authDir = './auth', bot = createBot() } = {}) {
-  const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys');
+  const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, downloadMediaMessage } = require('@whiskeysockets/baileys');
   const { state, saveCreds } = await useMultiFileAuthState(authDir);
   const sock = makeWASocket({ auth: state, printQRInTerminal: true });
 
@@ -47,6 +77,29 @@ async function start({ authDir = './auth', bot = createBot() } = {}) {
     }
   });
 
+  // Audio and other messages that finished downloading.
+  clearInterval(outTimer);
+  outTimer = setInterval(async () => {
+    for (const out of outbox.drain()) await sock.sendMessage(out.chat || '', out.message).catch(() => {});
+    // Group actions queued by the admin commands (tagall, kick, lock, invite links...).
+    for (const op of groupops.drain()) {
+      try {
+        const res = await op.run(sock);
+        metaCache.delete(op.jid);
+        const out = typeof res === 'string' ? { text: res } : res;
+        if (out && out.text) await sock.sendMessage(op.jid, { text: out.text, mentions: out.mentions || [] });
+      } catch (e) {
+        console.error('group action:', e.message);
+      }
+    }
+  }, 1000);
+
+  // Timed card spawns: checked every ten minutes, one card per group every 17 hours.
+  clearInterval(spawnTimer);
+  spawnTimer = setInterval(async () => {
+    for (const s of spawns.runSpawns(bot.store)) await sock.sendMessage(s.chat, { text: s.text }).catch(() => {});
+  }, 10 * 60 * 1000);
+
   sock.ev.on('messages.upsert', async ({ messages }) => {
     for (const m of messages) {
       if (!m.message || m.key.fromMe) continue;
@@ -56,15 +109,68 @@ async function start({ authDir = './auth', bot = createBot() } = {}) {
       const sender = { id: senderId, number: senderId, name: m.pushName || 'Hunter' };
 
       // Commands first; a message that is not a command and asks a question goes to the AI.
-      let reply = bot.handle(text, sender, {});
+      spawns.recordChat(bot.store, jid);
+      const mentions = m.message.extendedTextMessage?.contextInfo?.mentionedJid || [];
+
+      // Group rules: muted people and links (antilink) are deleted before anything else runs.
+      let group = null;
+      if (jid.endsWith('@g.us')) {
+        group = await groupInfo(sock, jid);
+        if (group) {
+          const isAdmin = group.admins.includes(senderId);
+          const cfg = groupops.cfg(bot.store, jid);
+          const muted = !isAdmin && groupops.isMuted(bot.store, jid, senderId);
+          const link = !isAdmin && cfg.antilink && group.botAdmin && groupops.isLink(text);
+          if (muted || link) {
+            await sock.sendMessage(jid, { delete: m.key }).catch(() => {});
+            continue;
+          }
+          const flagged = !isAdmin && groupops.flagHit(bot.store, jid, text);
+          if (flagged) {
+            if (flagged.action === 'delete' && group.botAdmin) {
+              await sock.sendMessage(jid, { delete: m.key }).catch(() => {});
+              await sock.sendMessage(jid, { text: `🚫 @${num(senderId)} that message was deleted for a flagged word.`, mentions: [senderId] });
+              continue;
+            }
+            await sock.sendMessage(jid, { text: `⚠️ @${num(senderId)} "${flagged.word}" is flagged in this group.`, mentions: [senderId] });
+          }
+        }
+      }
+
+      const target = mentions[0] ? { id: mentions[0], name: num(mentions[0]) } : null;
+      // A quoted picture is downloaded for .settheme / .setwallpaper.
+      let quotedImage = null;
+      const quotedCtx = m.message.extendedTextMessage?.contextInfo;
+      if (/^\.(settheme|setwallpaper)\b/i.test(text.trim()) && quotedCtx?.quotedMessage?.imageMessage) {
+        quotedImage = await downloadMediaMessage(
+          { key: { remoteJid: jid, id: quotedCtx.stanzaId, participant: quotedCtx.participant }, message: quotedCtx.quotedMessage },
+          'buffer', {},
+        ).catch(() => null);
+      }
+      let reply = bot.handle(text, sender, { chat: jid, mentions, target, group, quotedImage });
       if (reply === null && /@architect|\?$/i.test(text)) {
         reply = await ai.reply(text);
       }
       // .menu goes out with the Solo Leveling picture first, then the list.
-      if (/^\.menu\b/i.test(text.trim()) && reply && fs.existsSync(MENU_IMAGE)) {
-        await sock.sendMessage(jid, { image: fs.readFileSync(MENU_IMAGE) }, { quoted: m });
+      const menuPicture = themes.themeFor(bot.store, jid, senderId) || MENU_IMAGE;
+      if (/^\.menu\b/i.test(text.trim()) && reply && fs.existsSync(menuPicture)) {
+        await sock.sendMessage(jid, { image: fs.readFileSync(menuPicture) }, { quoted: m });
       }
       if (reply) await sock.sendMessage(jid, { text: reply }, { quoted: m });
+    }
+  });
+
+  // Welcome message for people who join a group that has welcome turned on.
+  sock.ev.on('group-participants.update', async ({ id, participants, action }) => {
+    metaCache.delete(id);
+    if (action !== 'add') return;
+    const cfg = groupops.cfg(bot.store, id);
+    if (!cfg.welcome) return;
+    const info = await groupInfo(sock, id);
+    if (!info) return;
+    for (const p of participants) {
+      const text = groupops.renderWelcome(cfg.welcomeText, { user: num(p), group: info.subject, count: info.size });
+      await sock.sendMessage(id, { text, mentions: [p] }).catch(() => {});
     }
   });
 

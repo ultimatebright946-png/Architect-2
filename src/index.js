@@ -3,6 +3,7 @@ const path = require('path');
 const { createStore } = require('./store');
 const { createCommands } = require('./commands');
 const achievements = require('./game/achievements');
+const spawns = require('./game/spawns');
 
 const PREFIX = '.';
 
@@ -47,6 +48,7 @@ function createBot({ dataFile = path.join(__dirname, '..', 'data', 'db.json'), o
     if (owner && normaliseNumber(sender.number || sender.id) === owner) me.creator = true;
     me.history = me.history || { commands: 0 };
     me.history.commands += 1;
+    spawns.markActive(me, opts.now || Date.now());
     const bound = store.data.players[sender.id];
     if (!ownerSender && bound && bound.lockedUntil && Date.now() < bound.lockedUntil) {
       return 'You are bound and cannot act right now.';
@@ -59,6 +61,10 @@ function createBot({ dataFile = path.join(__dirname, '..', 'data', 'db.json'), o
       target: opts.target || null,
       rng: opts.rng,
       now: opts.now || Date.now(),
+      chat: opts.chat || null,
+      mentions: opts.mentions || [],
+      group: opts.group || null,
+      quotedImage: opts.quotedImage || null,
       isOwner: Boolean(owner) && normaliseNumber(sender.number || sender.id) === owner,
     });
     // Achievements earned by this command are announced under its reply.

@@ -43,8 +43,8 @@ function addCardCommands(table) {
   });
 
   // .claim <code>: claim a wild card the owner has spawned (valid for five minutes).
-  add(['claim'], ({ store, sender, args, now }) => {
-    const r = cards.claim(me(store, sender), args[0], null, now);
+  add(['claim'], ({ store, sender, args, now, chat }) => {
+    const r = cards.claim(me(store, sender), args[0], chat, now);
     if (r.ok) store.save();
     return r.ok ? `🃏 You claimed ${cards.label(r.card)}.` : `❌ ${r.msg}`;
   });
@@ -120,9 +120,9 @@ function addCardCommands(table) {
   });
 
   // Owner-only: spawn a wild card. Anyone can claim it with .claim <code> within five minutes.
-  add(['spawncard'], ({ isOwner, args, store, now }) => {
+  add(['spawncard'], ({ isOwner, args, store, now, chat }) => {
     if (!isOwner) return '🔒 Only the Creator can spawn cards.';
-    const { code, card } = cards.spawn(null, args[0], now);
+    const { code, card } = cards.spawn(chat || null, args[0], now);
     store.save();
     return `🃏 *A wild card appeared!*\n${cards.label(card)}\nFirst to send .claim ${code} keeps it. Five minutes.`;
   });
