@@ -390,6 +390,7 @@ function createCommands() {
   require('./system').addSystemCommands(table);
   require('./social_extra').addSocialExtraCommands(table);
   require('./general_extra').addGeneralExtraCommands(table);
+  require('./hunter_army').addHunterArmyCommands(table);
 
   // .menu - the list of commands.
   const { menuText } = require('./menu');
