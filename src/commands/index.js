@@ -381,6 +381,7 @@ function createCommands() {
   require('./quests').addQuestCommands(table);
   require('./wat').addWatCommands(table);
   require('./downloads').addDownloadCommands(table);
+  require('./war').addWarCommands(table);
 
   // .menu - the list of commands.
   const { menuText } = require('./menu');
