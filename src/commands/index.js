@@ -382,6 +382,11 @@ function createCommands() {
   require('./wat').addWatCommands(table);
   require('./downloads').addDownloadCommands(table);
   require('./war').addWarCommands(table);
+  require('./court').addCourtCommands(table);
+  require('./throne').addThroneCommands(table);
+  require('./powers').addPowerCommands(table);
+  require('./monarch_ops').addMonarchOpsCommands(table);
+  require('./owner').addOwnerCommands(table);
 
   // .menu - the list of commands.
   const { menuText } = require('./menu');

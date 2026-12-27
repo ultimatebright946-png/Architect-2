@@ -9,7 +9,7 @@ test('every command is in exactly one menu section, or hidden', () => {
   for (const s of SECTIONS) for (const c of s.cmds) seen[c] = (seen[c] || 0) + 1;
   const dupes = Object.keys(seen).filter((c) => seen[c] > 1);
   assert.deepEqual(dupes, [], 'no command is in two sections');
-  const unplaced = names.filter((c) => !seen[c] && !HIDDEN.has(c));
+  const unplaced = names.filter((c) => !seen[c] && !require('../src/commands/menu').isHidden(c));
   assert.deepEqual(unplaced, [], 'no command falls through to Other');
 });
 

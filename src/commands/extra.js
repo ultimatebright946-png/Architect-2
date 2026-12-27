@@ -104,6 +104,12 @@ function createExtra({ duels, challenges, matches, lobby }) {
 
   add(['attack'], ({ store, sender }) => act(store, sender, { type: 'attack' }) || 'You are not in a duel.');
 
+  // Lets the monarch and ruler power commands act inside a running duel.
+  require('./powers').setDuelAct((store, sender, action) => {
+    if (!duels.get(sender.id)) return null;
+    return act(store, sender, action) || 'Used.';
+  });
+
   // Shared handler used by .attack and by .cast_spell when a duel is running. Returns null outside a duel.
   function act(store, sender, action) {
     const duel = duels.get(sender.id);

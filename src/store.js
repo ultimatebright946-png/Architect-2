@@ -13,6 +13,7 @@ function createStore(file) {
   }
   return {
     data,
+    file,
     save() {
       if (!file) return;
       fs.mkdirSync(path.dirname(file), { recursive: true });

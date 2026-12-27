@@ -17,6 +17,7 @@ const SECTIONS = [
   { icon: '🚩', title: 'ᴀʀᴍʏ & ᴅɪᴠɪsɪᴏɴs', cmds: ['divisions', 'dcreate', 'dassign', 'dmerge', 'dsplit', 'drename', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 'd9', 'armywar', 'shadowwar', 'armystatus', 'warstatus'] },
   { icon: '🏰', title: 'ɢᴜɪʟᴅs & ɢᴜɪʟᴅ ᴡᴀʀs', cmds: ['guild', 'guilds', 'guildlist', 'createguild', 'guildcreate', 'joinguild', 'guildjoin', 'leaveguild', 'guildleave', 'guildinfo', 'myguild', 'guildmembers', 'guilddonate', 'guildinvite', 'guildaccept', 'guildreject', 'guildkick', 'guildtop', 'guildbank', 'gbank', 'guilddeposit', 'gdeposit', 'guildwithdraw', 'gwithdraw', 'guildwar', 'guildwars', 'gwar', 'gwars', 'association', 'hunterassociation', 'branch', 'nationalboard', 'natboard', 'countryboard', 'greatest', 'greatesthunter', 'setcountry', 'wat', 'watfriday', 'friday'] },
   { icon: '🔐', title: 'ᴡᴇʙsɪᴛᴇ ᴀᴄᴄᴏᴜɴᴛ', cmds: ['signup', 'website', 'site', 'linkaccount', 'unlinkaccount', '2fa', 'twofa', 'weblogin'] },
+  { icon: '🏛️', title: 'ᴄᴏᴜʀᴛ & ᴛʜʀᴏɴᴇ', cmds: ['hierarchy', 'setqueen', 'crownqueen', 'removequeen', 'dethrone', 'throne', 'royals', 'king', 'queen', 'title', 'mytitle', 'mod', 'unmod', 'modlist', 'settitle', 'exile', 'pardon', 'warnplayer', 'warnings', 'fallen', 'revive', 'raise', 'broadcast', 'bc', 'monarchboard', 'rulerboard', 'monarchleaderboard', 'throwdungeon', 'releasedungeon'] },
   { icon: '🛡️', title: 'ɢʀᴏᴜᴘ ᴀᴅᴍɪɴ', cmds: ['infogc', 'groupinfo', 'gcinfo', 'tagall', 'everyone', 'hidetag', 'remove', 'add', 'promote', 'demote', 'mute', 'silence', 'unmute', 'warn', 'close', 'lock', 'open', 'unlock', 'link', 'invite', 'antilink', 'welcome', 'setwelcome', 'flag', 'flaglist', 'out', 'registerall', 'announceall', 'scanhunters'] },
   { icon: '🎨', title: 'ᴛʜᴇᴍᴇs & ᴠɪᴇᴡ ᴏɴᴄᴇ', cmds: ['vt', 'settheme', 'setwallpaper', 'resettheme'] },
   { icon: '🎭', title: 'ꜰᴜɴ & ʀᴇᴀᴄᴛɪᴏɴs', cmds: ['joke', 'fact', 'quote', 'dice', 'roll', 'flip', 'coin', '8ball', 'kill', 'gay', 'murder', 'hug', 'kiss', 'slap', 'pat', 'cuddle', 'bite', 'poke', 'wave', 'shoot', 'bonk', 'yeet', 'highfive', 'handhold', 'tickle', 'feed', 'cute', 'smart', 'dumb', 'lucky', 'unlucky', 'aura', 'rizz', 'straight', 'sigma', 'alpha', 'beta', 'simp', 'goon', 'delulu', 'downbad', 'npc', 'baddie', 'les', 'afk', 'away', 'brb'] },
@@ -28,7 +29,7 @@ const SECTIONS = [
   { icon: '🃏', title: 'ᴄᴀʀᴅs', cmds: ['cards', 'mycards', 'cardpack', 'buypack', 'carddaily', 'freecard', 'claim', 'card', 'cardinfo', 'sellcard', 'givecard', 'cardtop'] },
   { icon: '🏆', title: 'ʙᴛɢ & ᴀᴄʜɪᴇᴠᴇᴍᴇɴᴛs', cmds: ['dailybtg', 'claimbtg', 'earnbtg', 'btgways', 'achievements', 'achievement', 'badges', 'equipbadge'] },
   { icon: '📢', title: 'sᴛᴀꜰꜰ & ᴇᴠᴇɴᴛs', cmds: ['announce', 'systemmsg', 'spawn', 'spawncard', 'spawnboss', 'worldboss', 'spawndungeon', 'opengate', 'grantxp', 'givexp', 'givegold', 'restore', 'monitor', 'inspect', 'grantmonarch', 'removemonarch', 'removeruler', 'dismissmonarch', 'monarchinfo', 'possesslog', 'hunterlog'] },
-  { icon: '👑', title: 'ᴄʀᴇᴀᴛᴏʀ', cmds: ['creator', 'creatorpanel', 'godmode', 'giveall', 'setall', 'shutdown', 'resetworld', 'heavens_decree', 'revive'] },
+  { icon: '👑', title: 'ᴄʀᴇᴀᴛᴏʀ', cmds: ['creator', 'creatorpanel', 'godmode', 'giveall', 'setall', 'shutdown', 'resetworld', 'heavens_decree', 'setsecondthrone', 'removesecondthrone', 'summonarmy', 'control', 'worldevent', 'event', 'dbstatus', 'backup', 'saveall', 'savedb', 'ban', 'unban', 'addyul', 'removeyul', 'takeyul', 'addxp', 'removexp', 'takexp', 'addgeo', 'addcurrency', 'addgold', 'addmoney', 'github', 'gitpush', 'push'] },
 ];
 
 // Monarch and ruler commands and powers: they work, but they are not on the menu.
@@ -38,7 +39,14 @@ const HIDDEN = new Set([
   'beastroar', 'swarmcall', 'frostbind', 'plaguetouch', 'ironwill', 'transfigure', 'whiteflame', 'dragonfear', 'arise',
   'deathgrip', 'radiance', 'bountyharvest', 'timestop', 'gravitycrush', 'dreamveil', 'tidecall', 'thunderfall', 'hush',
   'chaosbolt', 'realitywarp', 'fatebind', 'destinyweave', 'powerup',
+  'power', 'usepower', 'powers', 'monarchpowers', 'monarchskills', 'mskills', 'rulerskills', 'rskills',
 ]);
+
+// Every monarch and ruler skill has its own command (.apexgenesis and so on). They stay off the menu too.
+const SKILL_SLUGS = new Set(
+  require('../data/seat_skills').SEATS.flatMap((seat) => seat.skills.map((k) => k.name.toLowerCase().replace(/[^a-z0-9]/g, ''))),
+);
+const isHidden = (c) => HIDDEN.has(c) || SKILL_SLUGS.has(c);
 
 const SHOWN_NAME = { warp_universe: 'warp_universe_<number>', 'list_universe+': 'list_universe+', 'list_universe-': 'list_universe-' };
 
@@ -64,7 +72,7 @@ function menuText(allCommands) {
 
   const shown = new Set();
   for (const s of SECTIONS) {
-    const rows = s.cmds.filter((c) => have.has(c) && !HIDDEN.has(c));
+    const rows = s.cmds.filter((c) => have.has(c) && !isHidden(c));
     if (!rows.length) continue;
     lines.push(box(s.icon, s.title));
     for (const c of rows) {
@@ -75,7 +83,7 @@ function menuText(allCommands) {
   }
 
   // Anything not in a section and not hidden still gets listed, so no command goes missing.
-  const other = allCommands.filter((c) => !shown.has(c) && !HIDDEN.has(c));
+  const other = allCommands.filter((c) => !shown.has(c) && !isHidden(c));
   if (other.length) {
     lines.push(box('📦', 'ᴏᴛʜᴇʀ'));
     for (const c of other) lines.push(`┃ 𖤓 ${PREFIX}${c}`);
@@ -86,4 +94,4 @@ function menuText(allCommands) {
   return lines.join('\n');
 }
 
-module.exports = { menuText, SECTIONS, HIDDEN };
+module.exports = { menuText, SECTIONS, HIDDEN, isHidden };

@@ -44,6 +44,7 @@ function createBot({ dataFile = path.join(__dirname, '..', 'data', 'db.json'), o
     // A dormant Architect answers only the owner. A bound player cannot send commands.
     const ownerSender = Boolean(owner) && normaliseNumber(sender.number || sender.id) === owner;
     if (store.data.locked && !ownerSender) return null;
+    if (!ownerSender && store.data.players[sender.id] && store.data.players[sender.id].banned) return null;
     const me = store.player(sender.id, sender.name);
     if (owner && normaliseNumber(sender.number || sender.id) === owner) me.creator = true;
     me.history = me.history || { commands: 0 };

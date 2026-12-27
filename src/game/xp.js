@@ -8,7 +8,7 @@ const xpFor = (level) => Math.floor(100 * Math.pow(level, 1.8));
 
 // Grant XP, level up as far as the XP goes, and return how many levels were gained.
 function grantXp(p, amount, now = Date.now()) {
-  const mult = (p.blessedUntil && now < p.blessedUntil ? 2 : 1) * require('./wat').xpMultiplier(now);
+  const mult = (p.blessedUntil && now < p.blessedUntil ? 2 : 1) * require('./wat').xpMultiplier(now) * (require('../commands/monarch_ops').xpBoostActive(now) ? 2 : 1);
   p.level = p.level || 1;
   p.xp = (p.xp || 0) + amount * mult;
   let gained = 0;
