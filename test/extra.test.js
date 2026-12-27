@@ -47,7 +47,8 @@ test('duel: full HP at start, turns alternate, both restored after', () => {
   assert.ok(b.handle('.punch', B).includes('not your turn'));
   b.handle('.punch', A);
   const f = require('../src/game/battle').fightOf(A.id);
-  assert.ok(f.foe.hp < f.foe.max, 'the first punch landed');
+  // A punch can miss, so accept either a landed hit or a logged miss.
+  assert.ok(f.foe.hp < f.foe.max || /miss|dodg|evad/i.test(f.log.join(' ')), 'the first punch landed or was avoided');
   assert.equal(require('../src/game/battle').fightOf(B.id), f, 'both players share the duel');
 });
 

@@ -444,4 +444,4 @@ function render(f) {
   return `⚔️ *${f.mode === 'hunt' ? 'HUNT' : 'FIGHT'}* · round ${f.round}\n${f.log.join('\n')}\n\n${line(f.player)}\n${line(f.foe)}${tail}`;
 }
 
-module.exports = { challenge, accept, decline, forfeit, startHunt, act, fightOf, fighterFromPlayer, monster, damageOf, hit, perform, takeTurn, endTurn, skipped, TTL };
+module.exports = { challenge, accept, decline, forfeit, startHunt, act, fightOf, fighterFromPlayer, monster, damageOf, hit, perform, takeTurn, endTurn, skipped, TTL, _reset: () => fights.clear() };

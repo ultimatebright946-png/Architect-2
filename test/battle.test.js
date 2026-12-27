@@ -6,6 +6,7 @@ const { createCommands } = require('../src/commands/index');
 const hunter = require('../src/game/hunter');
 
 const setup = () => {
+  battle._reset();
   const store = createStore(null);
   const p = store.player('h1', 'Hunter');
   hunter.hunterOf(p);
@@ -64,7 +65,12 @@ test('a finished fight stores HP and pays out XP for a win', () => {
   battle.startHunt(p);
   const f = battle.fightOf(p.id);
   f.foe.hp = 1;
-  const r = battle.act(p, 'punch', '');
+  // A punch can miss, so keep punching (the foe stays at 1 HP until one lands).
+  let r = battle.act(p, 'punch', '');
+  for (let i = 0; i < 40 && !r.done; i += 1) {
+    if (battle.fightOf(p.id)) battle.fightOf(p.id).foe.hp = 1;
+    r = battle.act(p, 'punch', '');
+  }
   assert.equal(r.done, true);
   assert.equal(battle.fightOf(p.id), null);
   assert.ok(p.coins > 0, 'gold was paid');
