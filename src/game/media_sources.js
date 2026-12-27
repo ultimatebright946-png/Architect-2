@@ -117,4 +117,4 @@ async function commonsImage(query) {
   return ok.length ? ok[Math.floor(Math.random() * ok.length)] : null;
 }
 
-module.exports = { setTransport, getJson: (url) => json(url), buffer, characterImage, pickAniList, waifuPics, nekoBest, commonsImage, MAX_BYTES };
+module.exports = { setTransport, getJson: (url) => json(url), postJson: (url, body) => json(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }), buffer, characterImage, pickAniList, waifuPics, nekoBest, commonsImage, MAX_BYTES };

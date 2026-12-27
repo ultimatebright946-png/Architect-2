@@ -15,11 +15,12 @@ const world = { xpBoostUntil: 0 }; // read by game/xp.js through xpBoostActive()
 
 const xpBoostActive = (now = Date.now()) => now < world.xpBoostUntil;
 
-function isStaff(ctx) {
+function isStaff(ctx, perm) {
   const p = ctx.store.player(ctx.sender.id, ctx.sender.name);
-  return Boolean(ctx.isOwner) || realm.staff(p);
+  return Boolean(ctx.isOwner) || realm.staff(p) || Boolean(perm && (p.auth || []).includes(perm));
 }
-const staffOnly = (fn) => (ctx) => (isStaff(ctx) ? fn(ctx) : '🔒 Only a Monarch, a Ruler or the Owner can do that.');
+// perm: the authority a delegated player needs (see .grantauthority).
+const staffOnly = (fn, perm) => (ctx) => (isStaff(ctx, perm) ? fn(ctx) : '🔒 Only a Monarch, a Ruler or the Owner can do that.');
 const ownerOnly = (fn) => (ctx) => (ctx.isOwner ? fn(ctx) : '🔒 Only the Owner can do that.');
 
 function seatTitleOf(ctx) {
@@ -42,7 +43,7 @@ function addMonarchOpsCommands(table) {
   add(['summonarmy'], staffOnly((ctx) => {
     const title = seatTitleOf(ctx);
     return `「${title.toUpperCase()}」\n\n${ctx.sender.name} summons the army. The shadows stand ready.`;
-  }));
+  }, 'possess'));
 
   add(['control'], staffOnly((ctx) => {
     const words = ctx.args.map((a) => String(a).toLowerCase());
@@ -68,7 +69,7 @@ function addMonarchOpsCommands(table) {
     if (sub === 'reset') { t.pvpBlockedUntil = 0; t.dead = null; delete t.dungeonThrow; t.lockedUntil = 0; }
     ctx.store.save();
     return `🜲 ${sub.toUpperCase()} applied to ${t.name}.`;
-  }));
+  }, 'control'));
 
   add(['worldevent', 'event'], staffOnly((ctx) => {
     const k = String(ctx.args[0] || '').toLowerCase();
@@ -91,7 +92,7 @@ function addMonarchOpsCommands(table) {
       return `「WORLD EVENT」\n\n*MANA TIDE*: ${n} hunter(s) received ${MANA_TIDE_BTG} BTG.`;
     }
     return 'Events: doublexp, invasion, manatide\nUse: .worldevent <doublexp|invasion|manatide>';
-  }));
+  }, 'grant'));
 
   return { skipped };
 }

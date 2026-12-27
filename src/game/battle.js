@@ -408,6 +408,7 @@ function finish(f, p) {
     records.bump(p, 'wins');
     records.bump(p, 'kills');
     require('./army').offerRecruit(p, f.foe.name, false);
+    if (f.survival) p.survivalWave = (p.survivalWave || 0) + 1;
     if (records.of(p).wins % 10 === 0) btg.earnFromPlay(p, 1);
     const gain = Math.round(40 + f.foe.lvl * 12);
     const gained = xp.grantXp(p, gain);

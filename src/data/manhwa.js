@@ -1,0 +1,33 @@
+'use strict';
+// Manhwa picks for .smanhwa / .manhwa / .readlist. Ported from the old bot's play.js (title, genres, one-line blurb).
+const MANHWA = [
+  ['Solo Leveling', 'action fantasy', 'The weakest hunter gets a second chance and levels up alone.'],
+  ['Tower of God', 'fantasy adventure', 'Climb a mysterious tower, floor by floor, to find the one you love.'],
+  ['The Beginning After the End', 'fantasy isekai', 'A mighty king is reborn into a world of magic and starts over.'],
+  ['Omniscient Reader', 'fantasy action', 'The only reader of a dead web novel watches it come true.'],
+  ['Lookism', 'drama school', 'A bullied teen wakes up in a second, perfect body.'],
+  ['Noblesse', 'action supernatural', 'A noble vampire wakes after 820 years in a changed world.'],
+  ['The God of High School', 'action martial', 'A tournament of fighters where the prize is anything you wish.'],
+  ['Sweet Home', 'horror thriller', 'Residents of an apartment block fight as people turn into monsters.'],
+  ['True Beauty', 'romance drama comedy', 'A girl who hides behind makeup meets a boy who sees her bare face.'],
+  ['Business Proposal', 'romance comedy', 'She goes on a blind date for a friend and it is her boss.'],
+  ['See You in My 19th Life', 'romance fantasy', 'A girl who remembers every past life meets a boy who does too.'],
+  ['Who Made Me a Princess', 'romance fantasy', 'Reborn as a princess in a novel, she is determined to survive.'],
+  ['The Remarried Empress', 'romance drama', 'An empress fights for her place after her husband wants a new wife.'],
+  ['Villains Are Destined to Die', 'romance fantasy', 'Trapped in a game as a villain, she must dodge every death flag.'],
+  ['Marry My Husband', 'romance drama revenge', 'Given a second chance, she gives her cheating husband to her friend.'],
+  ['Eleceed', 'action comedy', 'A kind boy with lightning powers trains under a cat who is a master.'],
+  ['Unordinary', 'school superpower', 'In a world of powers, the powerless are at the bottom.'],
+  ['Weak Hero', 'action school', 'A top student uses brains and fists against school bullies.'],
+  ['Nano Machine', 'action martial', 'Nanomachines from the future turn a cast-out into a martial prodigy.'],
+  ['Return of the Mount Hua Sect', 'martial action comedy', 'A legendary swordsman wakes up 100 years later to save his sect.'],
+  ['Second Life Ranker', 'fantasy action', 'He climbs a tower to learn what happened to his brother.'],
+  ['The Gamer', 'action fantasy', 'A teen sees his life as a game with stats and quests.'],
+  ['Bastard', 'thriller psychological', 'A quiet boy hides a dark secret about his father.'],
+  ['Wind Breaker', 'sports school', 'A boy finds friends and purpose on a racing bike.'],
+  ['Legend of the Northern Blade', 'martial action', 'A swordsman returns to rebuild his fallen clan.'],
+  ['Tomb Raider King', 'action fantasy', 'A treasure hunter rises with the help of a mysterious system.'],
+  ['Midnight Poppy Land', 'romance fantasy', 'A cursed girl is protected by a mysterious guardian.'],
+  ['Hardcore Leveling Warrior', 'action fantasy', 'Fallen from the top rank, he plans a comeback.'],
+];
+module.exports = { MANHWA };

@@ -392,6 +392,7 @@ function createCommands() {
   require('./general_extra').addGeneralExtraCommands(table);
   require('./hunter_army').addHunterArmyCommands(table);
   require('./pokemon_party').addPokemonPartyCommands(table);
+  require('./misc_extra').addMiscExtraCommands(table);
 
   // .menu - the list of commands.
   const { menuText } = require('./menu');

@@ -9,6 +9,7 @@ const news = require('./game/anime_news');
 const groupLinks = require('./game/group_links');
 const spawns = require('./game/spawns');
 const outbox = require('./game/outbox');
+const sentLog = require('./game/sent_log');
 const groupops = require('./game/groupops');
 const themes = require('./game/themes');
 let spawnTimer = null;
@@ -80,7 +81,10 @@ async function start({ authDir = './auth', bot = createBot() } = {}) {
   // Audio and other messages that finished downloading.
   clearInterval(outTimer);
   outTimer = setInterval(async () => {
-    for (const out of outbox.drain()) await sock.sendMessage(out.chat || '', out.message).catch(() => {});
+    for (const out of outbox.drain()) {
+      const sent = await sock.sendMessage(out.chat || '', out.message).catch(() => null);
+      if (sent && sent.key && out.chat && out.message && out.message.text && !out.message.edit) sentLog.record(out.chat, sent.key, out.message.text);
+    }
     // Group actions queued by the admin commands (tagall, kick, lock, invite links...).
     for (const op of groupops.drain()) {
       try {

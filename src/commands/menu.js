@@ -24,6 +24,7 @@ const SECTIONS = [
   { icon: '📜', title: 'sʏsᴛᴇᴍ', cmds: ['dailyquest', 'dq', 'lore', 'sololeveling', 'sl', 'version', 'host', 'whoami', 'architect', 'system', 'systemstatus'] },
   { icon: '💞', title: 'sᴏᴄɪᴀʟ', cmds: ['char', 'talk', 'ship', 'love', 'gender', 'setgender', 'iam'] },
   { icon: '🖼️', title: 'ᴘɪᴄᴛᴜʀᴇs & sᴛɪᴄᴋᴇʀs', cmds: ['waifu', 'anime', 'neko', 'sticker', 's', 'soundsticker', 'ssticker', 'toimage', 'toimg'] },
+  { icon: '🏦', title: 'ᴀʀᴇɴᴀ & ʀᴇsᴛᴏʀᴇ', cmds: ['vault', 'minigame', 'arena', 'code', 'otp', 'rc', 'redeem', 'smanhwa', 'manhwa', 'readlist', 'edit', 'editmsg', 'battle1', 'survival'] },
   { icon: '📥', title: 'ᴅᴏᴡɴʟᴏᴀᴅs & ᴘɪᴄᴛᴜʀᴇs', cmds: ['ytmp4', 'video', 'tiktok', 'tt', 'pinterest', 'img', 'image', 'character', 'charimg', 'pfp', 'tomp3'] },
   { icon: '🎵', title: 'ᴍᴜsɪᴄ & ᴍᴇᴅɪᴀ', cmds: ['play', 'song', 'music', 'ytmp3', 'queue', 'q', 'next', 'skip', 'nowplaying', 'np', 'clearqueue', 'cq', 'removequeue', 'rq', 'shufflequeue', 'shuffle', 'pause', 'resume', 'volume', 'vol'] },
   { icon: '🎰', title: 'ᴄᴀsɪɴᴏ', cmds: ['casino', 'gamblegc', 'gcid', 'slots', 'gamble', 'coinflip', 'cf', 'gdice', 'betdice', 'roulette', 'rl', 'wheel', 'spin', 'crash', 'horserace', 'horse', 'scratch', 'blackjack', 'bj', 'bjhit', 'bjstand', 'bjdouble', 'highlow', 'hilo', 'higher', 'lower', 'cashout', 'poker', 'hold', 'lottery', 'lotto'] },
@@ -31,7 +32,7 @@ const SECTIONS = [
   { icon: '🃏', title: 'ᴄᴀʀᴅs', cmds: ['cards', 'mycards', 'cardpack', 'buypack', 'carddaily', 'freecard', 'claim', 'card', 'cardinfo', 'sellcard', 'givecard', 'cardtop'] },
   { icon: '🏆', title: 'ʙᴛɢ & ᴀᴄʜɪᴇᴠᴇᴍᴇɴᴛs', cmds: ['dailybtg', 'claimbtg', 'earnbtg', 'btgways', 'achievements', 'achievement', 'badges', 'equipbadge'] },
   { icon: '📢', title: 'sᴛᴀꜰꜰ & ᴇᴠᴇɴᴛs', cmds: ['announce', 'systemmsg', 'spawn', 'spawncard', 'spawnboss', 'worldboss', 'spawndungeon', 'opengate', 'grantxp', 'givexp', 'givegold', 'restore', 'monitor', 'inspect', 'grantmonarch', 'removemonarch', 'removeruler', 'dismissmonarch', 'monarchinfo', 'possesslog', 'hunterlog'] },
-  { icon: '👑', title: 'ᴄʀᴇᴀᴛᴏʀ', cmds: ['creator', 'creatorpanel', 'godmode', 'giveall', 'setall', 'shutdown', 'resetworld', 'heavens_decree', 'setsecondthrone', 'removesecondthrone', 'summonarmy', 'control', 'worldevent', 'event', 'dbstatus', 'backup', 'saveall', 'savedb', 'ban', 'unban', 'addyul', 'removeyul', 'takeyul', 'addxp', 'removexp', 'takexp', 'addgeo', 'addcurrency', 'addgold', 'addmoney', 'github', 'gitpush', 'push'] },
+  { icon: '👑', title: 'ᴄʀᴇᴀᴛᴏʀ', cmds: ['creator', 'creatorpanel', 'godmode', 'giveall', 'setall', 'shutdown', 'resetworld', 'heavens_decree', 'setsecondthrone', 'removesecondthrone', 'grantauthority', 'summonarmy', 'control', 'worldevent', 'event', 'dbstatus', 'backup', 'saveall', 'savedb', 'ban', 'unban', 'addyul', 'removeyul', 'takeyul', 'addxp', 'removexp', 'takexp', 'addgeo', 'addcurrency', 'addgold', 'addmoney', 'github', 'gitpush', 'push'] },
 ];
 
 // Monarch and ruler commands and powers: they work, but they are not on the menu.
