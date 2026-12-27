@@ -394,6 +394,7 @@ function createCommands() {
   require('./pokemon_party').addPokemonPartyCommands(table);
   require('./misc_extra').addMiscExtraCommands(table);
   require('./dungeon_extra').addDungeonExtraCommands(table);
+  require('./vs').addVsCommands(table);
 
   // .menu - the list of commands.
   const { menuText } = require('./menu');

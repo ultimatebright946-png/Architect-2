@@ -11,6 +11,7 @@ const SECTIONS = [
   { icon: '🗿', title: 'sᴛᴀɴᴅs', cmds: ['stand', 'awaken', 'standawaken', 'standcreate', 'changestand', 'mystand', 'standinfo'] },
   { icon: '🌑', title: 'ʜᴜɴᴛᴇʀ', cmds: ['move', 'gate', 'hunt', 'hunt1', 'dungeons', 'skills', 'skillup', 'upgradeskill', 'hunterskills', 'learned', 'spells', 'cast_spell', 'use_skill', 'skillgen', 'genskills', 'minerals'] },
   { icon: '⛏️', title: 'ᴅᴜɴɢᴇᴏɴs & ᴡᴇᴀᴘᴏɴs', cmds: ['dungeon', 'gates', 'enter', 'raid', 'buydungeon', 'ores', 'materials', 'craft', 'armory', 'sellweapon', 'buyweapon', 'refuseweapon'] },
+  { icon: '🆚', title: 'ᴠs & ɢᴀᴍᴇs', cmds: ['vs', 'cc', 'powerscale', 'battlecard', 'duel', 'team', '4v4', 'teamduel'] },
   { icon: '🐾', title: 'ᴘᴏᴋᴇᴍᴏɴ', cmds: ['pokemon', 'pokedex', 'catch', 'party', 'switch', 'choosepokemon', 'starter', 'pc1', 'pc2', 'pc3', 'pc4'] },
   { icon: '⚔️', title: 'ʙᴀᴛᴛʟᴇ', cmds: ['pvp', 'accept', 'decline', 'attack', 'pvp4', 'hit', 'boss', 'fight', 'fightstatus', 'battlestatus', 'forfeit', 'punch', 'kick', 'slash', 'parry', 'dodge', 'jump', 'block', 'counter', 'charge', 'skill', 'ultimate', 'retreat', 'finish'] },
   { icon: '🌀', title: 'ᴜɴɪᴠᴇʀsᴇs', cmds: ['warp_universe', 'star_tl', 'star_info', 'create_universe', 'delete_universe', 'bring_back_universe', 'list_universe+', 'list_universe-', 'concepts', 'deleteconcept', 'restoreconcept'] },
