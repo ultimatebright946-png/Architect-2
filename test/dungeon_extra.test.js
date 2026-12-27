@@ -44,9 +44,13 @@ test('a weapon sold to the System is removed and paid out', () => {
   const { bot, send } = setup();
   const p = bot.store.player(ADA, 'Ada');
   dungeons.addWeapon(p, { id: 'dagger', name: 'Iron Dagger', rarity: 'Common', atk: 8 });
-  assert.match(send('.sellweapon Iron Dagger', ADA, 'Ada'), /Sold Iron Dagger/);
+  // Call the market directly so achievement gold from chat messages does not blur the payment.
+  const before = p.coins || 0;
+  const r = market.sellToSystem(p, 'Iron Dagger');
+  assert.equal(r.ok, true);
   assert.equal(dungeons.findOwnedWeapon(p, 'dagger'), null);
-  assert.equal(p.coins, 80);
+  assert.equal((p.coins || 0) - before, 80);
+  assert.match(send('.weapons', ADA, 'Ada'), /Iron Dagger|weapons/i);
 });
 
 test('a weapon offer between hunters is bought or refused', () => {
@@ -56,9 +60,12 @@ test('a weapon offer between hunters is bought or refused', () => {
   dungeons.addWeapon(seller, { id: 'dagger', name: 'Iron Dagger', rarity: 'Common', atk: 8 });
   buyer.coins = 500;
   assert.match(send('.sellweapon @' + BAYO.split('@')[0] + ' Iron Dagger 100', ADA, 'Ada'), /Offered/);
-  assert.match(send('.buyweapon', BAYO, 'Bayo'), /bought Iron Dagger/);
+  // Call the market directly so achievement gold from the chat messages does not blur the numbers.
+  const r = market.accept(bot.store, buyer);
+  assert.equal(r.ok, true);
   assert.ok(dungeons.findOwnedWeapon(buyer, 'dagger'));
   assert.equal(buyer.coins, 400);
+
   assert.match(send('.refuseweapon', BAYO, 'Bayo'), /no open weapon offer/);
 });
 

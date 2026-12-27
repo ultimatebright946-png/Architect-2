@@ -395,6 +395,7 @@ function createCommands() {
   require('./misc_extra').addMiscExtraCommands(table);
   require('./dungeon_extra').addDungeonExtraCommands(table);
   require('./vs').addVsCommands(table);
+  require('./origin').addOriginCommands(table);
 
   // .menu - the list of commands.
   const { menuText } = require('./menu');

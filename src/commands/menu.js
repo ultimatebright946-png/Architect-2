@@ -11,6 +11,7 @@ const SECTIONS = [
   { icon: '🗿', title: 'sᴛᴀɴᴅs', cmds: ['stand', 'awaken', 'standawaken', 'standcreate', 'changestand', 'mystand', 'standinfo'] },
   { icon: '🌑', title: 'ʜᴜɴᴛᴇʀ', cmds: ['move', 'gate', 'hunt', 'hunt1', 'dungeons', 'skills', 'skillup', 'upgradeskill', 'hunterskills', 'learned', 'spells', 'cast_spell', 'use_skill', 'skillgen', 'genskills', 'minerals'] },
   { icon: '⛏️', title: 'ᴅᴜɴɢᴇᴏɴs & ᴡᴇᴀᴘᴏɴs', cmds: ['dungeon', 'gates', 'enter', 'raid', 'buydungeon', 'ores', 'materials', 'craft', 'armory', 'sellweapon', 'buyweapon', 'refuseweapon'] },
+  { icon: '🧬', title: 'ᴏʀɪɢɪɴ', cmds: ['races', 'titles', 'bonds', 'pathways', 'pathway', 'affinity', 'chooseclass', 'forgeskill', 'myskill', 'signature'] },
   { icon: '🆚', title: 'ᴠs & ɢᴀᴍᴇs', cmds: ['vs', 'cc', 'powerscale', 'battlecard', 'duel', 'team', '4v4', 'teamduel'] },
   { icon: '🐾', title: 'ᴘᴏᴋᴇᴍᴏɴ', cmds: ['pokemon', 'pokedex', 'catch', 'party', 'switch', 'choosepokemon', 'starter', 'pc1', 'pc2', 'pc3', 'pc4'] },
   { icon: '⚔️', title: 'ʙᴀᴛᴛʟᴇ', cmds: ['pvp', 'accept', 'decline', 'attack', 'pvp4', 'hit', 'boss', 'fight', 'fightstatus', 'battlestatus', 'forfeit', 'punch', 'kick', 'slash', 'parry', 'dodge', 'jump', 'block', 'counter', 'charge', 'skill', 'ultimate', 'retreat', 'finish'] },
@@ -34,7 +35,7 @@ const SECTIONS = [
   { icon: '🃏', title: 'ᴄᴀʀᴅs', cmds: ['cards', 'mycards', 'cardpack', 'buypack', 'carddaily', 'freecard', 'claim', 'card', 'cardinfo', 'sellcard', 'givecard', 'cardtop'] },
   { icon: '🏆', title: 'ʙᴛɢ & ᴀᴄʜɪᴇᴠᴇᴍᴇɴᴛs', cmds: ['dailybtg', 'claimbtg', 'earnbtg', 'btgways', 'achievements', 'achievement', 'badges', 'equipbadge'] },
   { icon: '📢', title: 'sᴛᴀꜰꜰ & ᴇᴠᴇɴᴛs', cmds: ['announce', 'systemmsg', 'spawn', 'spawncard', 'spawnboss', 'worldboss', 'spawndungeon', 'opengate', 'grantxp', 'givexp', 'givegold', 'restore', 'monitor', 'inspect', 'grantmonarch', 'removemonarch', 'removeruler', 'dismissmonarch', 'monarchinfo', 'possesslog', 'hunterlog'] },
-  { icon: '👑', title: 'ᴄʀᴇᴀᴛᴏʀ', cmds: ['creator', 'creatorpanel', 'godmode', 'giveall', 'setall', 'shutdown', 'resetworld', 'heavens_decree', 'setsecondthrone', 'removesecondthrone', 'grantauthority', 'summonarmy', 'control', 'worldevent', 'event', 'dbstatus', 'backup', 'saveall', 'savedb', 'ban', 'unban', 'addyul', 'removeyul', 'takeyul', 'addxp', 'removexp', 'takexp', 'addgeo', 'addcurrency', 'addgold', 'addmoney', 'github', 'gitpush', 'push'] },
+  { icon: '👑', title: 'ᴄʀᴇᴀᴛᴏʀ', cmds: ['creator', 'creatorpanel', 'godmode', 'giveall', 'setall', 'shutdown', 'resetworld', 'heavens_decree', 'setsecondthrone', 'removesecondthrone', 'grantauthority', 'setaffinity', 'summonarmy', 'control', 'worldevent', 'event', 'dbstatus', 'backup', 'saveall', 'savedb', 'ban', 'unban', 'addyul', 'removeyul', 'takeyul', 'addxp', 'removexp', 'takexp', 'addgeo', 'addcurrency', 'addgold', 'addmoney', 'github', 'gitpush', 'push'] },
 ];
 
 // Monarch and ruler commands and powers: they work, but they are not on the menu.
