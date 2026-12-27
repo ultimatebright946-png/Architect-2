@@ -1,3 +1,6 @@
+const fs = require('fs');
+const path = require('path');
+const MENU_IMAGE = path.join(__dirname, '..', 'media', 'menu.jpg');
 // WhatsApp connection via Baileys, plus the AI replies, group link resolution and the anime news poll.
 // Not run against a live account yet: Baileys must be installed (`npm install`) on a machine with network access.
 const { createBot } = require('./index');
@@ -56,6 +59,10 @@ async function start({ authDir = './auth', bot = createBot() } = {}) {
       let reply = bot.handle(text, sender, {});
       if (reply === null && /@architect|\?$/i.test(text)) {
         reply = await ai.reply(text);
+      }
+      // .menu goes out with the Solo Leveling picture first, then the list.
+      if (/^\.menu\b/i.test(text.trim()) && reply && fs.existsSync(MENU_IMAGE)) {
+        await sock.sendMessage(jid, { image: fs.readFileSync(MENU_IMAGE) }, { quoted: m });
       }
       if (reply) await sock.sendMessage(jid, { text: reply }, { quoted: m });
     }

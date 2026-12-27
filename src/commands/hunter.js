@@ -28,7 +28,7 @@ function addHunterCommands(table) {
       `🌀 Affinity: ${h.affinity}`,
       `🔵 Mana pool: ${h.manaPool}`,
       `🌱 Potential: ${h.potential}%`,
-      `❤️ HP ${s.maxHp} · 🔵 MP ${s.maxMp}`,
+      me.creator ? '❤️ HP ∞ · 🔵 MP ∞' : `❤️ HP ${s.maxHp} · 🔵 MP ${s.maxMp}`,
       `💪 STR ${s.str} · ⚡ AGI ${s.agi} · 🧠 INT ${s.int}`,
       `🛡️ DEF ${s.def} · 💨 EVA ${s.eva} · 🎯 Crit ${s.crit.toFixed(1)}%`,
       `💎 Mana Stones ${h.stones}`,

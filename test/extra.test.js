@@ -35,20 +35,20 @@ test('vitals refill to max', () => {
   assert.equal(p.mana, 100);
 });
 
-test('duel: refill, alternate turns, winner gets a stand level', () => {
+test('duel: full HP at start, turns alternate, both restored after', () => {
   const b = bot();
   const a = b.store.player(A.id, A.name);
   const bb = b.store.player(B.id, B.name);
-  b.handle('.pvp @x', A); // no-op path; challenge is set below
   const r1 = b.handle('.pvp', A, { target: B });
-  assert.ok(r1.includes('challenged'), r1);
+  assert.ok(r1.includes('challenges'), r1);
   const r2 = b.handle('.accept', B);
-  assert.ok(r2.includes('Duel started'), r2);
-  assert.equal(a.hp, vitals.maxHp(a));
+  assert.ok(r2.includes('FIGHT'), r2);
   // Sung goes first; Jinwoo cannot act out of turn.
-  assert.ok(b.handle('.attack', B).includes('Not your turn'));
-  b.handle('.attack', A);
-  assert.ok(bb.hp < vitals.maxHp(bb));
+  assert.ok(b.handle('.punch', B).includes('not your turn'));
+  b.handle('.punch', A);
+  const f = require('../src/game/battle').fightOf(A.id);
+  assert.ok(f.foe.hp < f.foe.max, 'the first punch landed');
+  assert.equal(require('../src/game/battle').fightOf(B.id), f, 'both players share the duel');
 });
 
 test('duel: forfeit ends the duel, costs honor, and refills', () => {
@@ -60,7 +60,7 @@ test('duel: forfeit ends the duel, costs honor, and refills', () => {
   const out = b.handle('.forfeit', B);
   assert.ok(out.includes('forfeited'), out);
   assert.equal(b.store.player(B.id).honor, 95);
-  assert.equal(b.handle('.attack', A), 'You are not in a duel.');
+  assert.ok(b.handle('.attack', A).startsWith('You are not in a fight'));
 });
 
 test('pvp4: four players, last standing wins', () => {

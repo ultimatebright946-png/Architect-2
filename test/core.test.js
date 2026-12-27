@@ -40,8 +40,9 @@ test('.profile show lets others see just that field', () => {
   assert.ok(!out.includes('Coins'));
 });
 
-test('.monitor is gone', () => {
-  assert.equal(bot().handle('.monitor', me), null);
+test('.monitor is owner only', () => {
+  const b = bot();
+  assert.match(b.handle('.monitor @x', me), /Only the Creator/);
 });
 
 test('spells cost mana only, never BTG', () => {

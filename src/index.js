@@ -2,6 +2,7 @@
 const path = require('path');
 const { createStore } = require('./store');
 const { createCommands } = require('./commands');
+const achievements = require('./game/achievements');
 
 const PREFIX = '.';
 
@@ -29,9 +30,28 @@ function createBot({ dataFile = path.join(__dirname, '..', 'data', 'db.json'), o
       args.unshift(warp[1]);
     }
 
+    // .delete_gravity -> .deleteconcept gravity (delete_universe keeps its own command)
+    const del = name.match(/^delete_(.+)$/);
+    if (del && !commands[name]) {
+      name = 'deleteconcept';
+      args.unshift(del[1]);
+    }
+
     const fn = commands[name];
     if (!fn) return null;
-    return fn({
+
+    // A dormant Architect answers only the owner. A bound player cannot send commands.
+    const ownerSender = Boolean(owner) && normaliseNumber(sender.number || sender.id) === owner;
+    if (store.data.locked && !ownerSender) return null;
+    const me = store.player(sender.id, sender.name);
+    if (owner && normaliseNumber(sender.number || sender.id) === owner) me.creator = true;
+    me.history = me.history || { commands: 0 };
+    me.history.commands += 1;
+    const bound = store.data.players[sender.id];
+    if (!ownerSender && bound && bound.lockedUntil && Date.now() < bound.lockedUntil) {
+      return 'You are bound and cannot act right now.';
+    }
+    const out = fn({
       store,
       sender,
       name,
@@ -41,6 +61,11 @@ function createBot({ dataFile = path.join(__dirname, '..', 'data', 'db.json'), o
       now: opts.now || Date.now(),
       isOwner: Boolean(owner) && normaliseNumber(sender.number || sender.id) === owner,
     });
+    // Achievements earned by this command are announced under its reply.
+    const news = achievements.check(me);
+    if (news.length) store.save();
+    if (!news.length) return out;
+    return out ? `${out}\n\n${news.join('\n')}` : news.join('\n');
   }
 
   return { store, handle };

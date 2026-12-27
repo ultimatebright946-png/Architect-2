@@ -9,7 +9,11 @@ const gates = require('./gates');
 const DOT = ['bleed', 'burn', 'poison'];      // damage over time
 const SKIP = ['stun', 'freeze'];              // lose the turn
 const STATUS_TURNS = 2;
-const ULT_STATUS_TURNS = 3;
+const ULT_STATUS_TURNS = 2;              // the balance sheet caps statuses at 2 turns
+const PVP_HIT_CAP = 1500;                 // max damage of a normal hit
+const PVP_ULT_CAP = 4000;                 // max damage of an ultimate
+// The Creator and anyone with god mode cannot be damaged.
+const isGod = (p) => !!(p && (p.god || p.creator));
 
 function attackOf(p) {
   return gates.effectiveStat(p, 'str');
@@ -35,7 +39,7 @@ function spellEffect(caster, target, spell) {
   }
   if (spell.effect === 'shield' || spell.effect === 'dodge') return { kind: 'buff', amount: 0 };
   const amount = Math.max(1, Math.floor(intel * 4 * (1 + spell.power)));
-  target.hp -= amount;
+  if (!isGod(target)) target.hp -= amount;
   return { kind: 'damage', amount };
 }
 
@@ -52,16 +56,23 @@ function seatEffect(actor, target, skill) {
     actor.hp = Math.min(vitals.maxHp(actor), actor.hp + amount);
     return { kind: 'heal', amount };
   }
-  const amount = Math.max(1, Math.floor(attackOf(actor) * 2 * (1 + skill.pct * 4) - defenceOf(target) * 0.5));
-  target.hp -= amount;
+  const raw = Math.max(1, Math.floor(attackOf(actor) * 2 * (1 + skill.pct * 4) - defenceOf(target) * 0.5));
+  const amount = Math.min(skill.ult ? PVP_ULT_CAP : PVP_HIT_CAP, raw);
+  if (!isGod(target)) target.hp -= amount;
   if (skill.status) addStatus(target, skill.status, skill.ult ? ULT_STATUS_TURNS : STATUS_TURNS);
   return { kind: 'damage', amount };
+}
+
+// After every PvP fight (win, loss or forfeit) both fighters are back to full HP and MP, with no status effects.
+function restAfterFight(fighters) {
+  fighters.forEach((f) => { vitals.refill(f); f.statuses = []; });
 }
 
 function endDuel(duel, winner) {
   duel.over = true;
   duel.winner = winner;
   duel.log.push(`${winner.name} wins!`);
+  restAfterFight(duel.fighters);
 }
 
 // Move the turn on: apply damage over time, and skip turns for stunned or frozen fighters.
@@ -73,7 +84,7 @@ function advance(duel) {
     for (const s of f.statuses) {
       if (!DOT.includes(s.kind)) continue;
       const d = Math.max(1, Math.floor(vitals.maxHp(f) * 0.03));
-      f.hp -= d;
+      if (!isGod(f)) f.hp -= d;
       duel.log.push(`${f.name} takes ${d} from ${s.kind}.`);
     }
     if (f.hp <= 0) {
@@ -111,7 +122,7 @@ function actDuel(duel, actor, action) {
   let line;
   if (action.type === 'attack') {
     const dmg = basicDamage(actor, target);
-    target.hp -= dmg;
+    if (!isGod(target)) target.hp -= dmg;
     line = `${actor.name} hits for ${dmg}.`;
   } else if (action.type === 'spell') {
     const spell = getSpell(action.n);
@@ -158,6 +169,7 @@ function forfeitDuel(duel, quitter) {
   duel.winner = other;
   honor.forfeit(quitter);
   duel.log.push(`${quitter.name} forfeited.`);
+  restAfterFight(duel.fighters);
   return duel;
 }
 
@@ -175,13 +187,14 @@ function actFfa(match, actor, targetId) {
   const target = match.fighters.find((f) => f.id === targetId && f.hp > 0);
   if (!target || target === actor) throw new Error('Pick a living opponent');
   const dmg = basicDamage(actor, target);
-  target.hp -= dmg;
+  if (!isGod(target)) target.hp -= dmg;
   match.log.push(`${actor.name} hits ${target.name} for ${dmg}.`);
   const left = match.fighters.filter((f) => f.hp > 0);
   if (left.length === 1) {
     match.over = true;
     match.winner = left[0];
     match.log.push(`${left[0].name} is the last one standing!`);
+    restAfterFight(match.fighters);
   } else {
     match.turn += 1;
   }
@@ -197,9 +210,9 @@ function fightBoss(player, boss) {
     rounds += 1;
     bossHp -= Math.max(1, Math.floor(attackOf(player) * 2 - boss.def * 0.5));
     if (bossHp <= 0) break;
-    player.hp -= Math.max(1, Math.floor(boss.str * 2 - defenceOf(player) * 0.5));
+    if (!isGod(player)) player.hp -= Math.max(1, Math.floor(boss.str * 2 - defenceOf(player) * 0.5));
   }
   return { won: bossHp <= 0, rounds };
 }
 
-module.exports = { basicDamage, spellEffect, seatEffect, startDuel, actDuel, forfeitDuel, startFfa, actFfa, fightBoss, advance };
+module.exports = { restAfterFight, basicDamage, spellEffect, seatEffect, startDuel, actDuel, forfeitDuel, startFfa, actFfa, fightBoss, advance };

@@ -8,10 +8,11 @@ const SECTIONS = [
   { icon: '🜏', title: 'ɢᴇɴᴇʀᴀʟ', cmds: ['menu', 'profile', 'stats', 'stand', 'awaken', 'class', 'classes', 'claim_gift', 'xmas', 'newyear', 'forfeit'] },
   { icon: '🌑', title: 'ʜᴜɴᴛᴇʀ', cmds: ['move', 'gate', 'hunt', 'pokemon', 'pokedex', 'spells', 'cast_spell', 'skills', 'learned', 'use_skill'] },
   { icon: '⚔️', title: 'ʙᴀᴛᴛʟᴇ', cmds: ['pvp', 'accept', 'decline', 'attack', 'pvp4', 'hit', 'boss'] },
-  { icon: '👑', title: 'ᴍᴏɴᴀʀᴄʜ & ʀᴜʟᴇʀ sᴋɪʟʟs', cmds: ['seat_skills', 'seat_skill', 'setseat'] },
+  { icon: '👑', title: 'ᴍᴏɴᴀʀᴄʜ & ʀᴜʟᴇʀ sᴋɪʟʟs', cmds: ['seat_skills', 'seat_skill', 'setseat', 'setmonarch', 'monarchs', 'seat', 'possess', 'release', 'vessels', 'grantmoney', 'setlevel', 'setrank', 'setrace', 'setclass', 'grantpower', 'heal'] },
   { icon: '🌀', title: 'ᴜɴɪᴠᴇʀsᴇs', cmds: ['warp_universe', 'star_tl', 'star_info', 'create_universe', 'delete_universe', 'bring_back_universe', 'list_universe+', 'list_universe-'] },
   { icon: '🏰', title: 'ɢᴜɪʟᴅs', cmds: ['guild'] },
-  { icon: '🪙', title: 'ᴇᴄᴏɴᴏᴍʏ', cmds: ['transfer', 'approve', 'reject', 'armour', 'buy_armour', 'gshop', 'gbuy', 'packages'] },
+  { icon: '🏆', title: 'ᴀᴄʜɪᴇᴠᴇᴍᴇɴᴛs & ʙᴛɢ', cmds: ['achievements', 'claimbtg', 'earnbtg'] },
+  { icon: '🪙', title: 'ᴇᴄᴏɴᴏᴍʏ', cmds: ['balance', 'daily', 'work', 'give', 'transactions', 'miners', 'mine', 'collect', 'shop', 'buy', 'inventory', 'use', 'transfer', 'approve', 'reject', 'armour', 'buy_armour', 'gshop', 'gbuy', 'packages'] },
 ];
 
 const SHOWN_NAME = { warp_universe: 'warp_universe_<number>', 'list_universe+': 'list_universe+', 'list_universe-': 'list_universe-' };

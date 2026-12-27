@@ -62,7 +62,7 @@ function createExtra({ duels, challenges, matches, lobby }) {
       `Class: ${(me.classes || []).join(', ') || 'none'}`,
       `Stand: ${stand ? `${stand.name} (level ${me.standLevel || 0})` : 'none'}`,
       `Pokemon: ${me.pokemon.length}`,
-      `HP ${me.hp}/${vitals.maxHp(me)}   MP ${me.mana}/${vitals.maxMp(me)}`,
+      me.creator ? 'HP ∞   MP ∞' : `HP ${me.hp}/${vitals.maxHp(me)}   MP ${me.mana}/${vitals.maxMp(me)}`,
       `STR ${me.stats.str}  AGI ${me.stats.agi}  INT ${me.stats.int}  VIT ${me.stats.vit}  DEF ${me.stats.def}`,
       `Honor: ${honor.honorOf(me)}`,
       ...hunterLines(me),
@@ -211,7 +211,7 @@ function createExtra({ duels, challenges, matches, lobby }) {
 
   const seatOf = (store, sender) => {
     const me = store.player(sender.id, sender.name);
-    return me.seat ? seatSkills.getSeat(me.seat) : null;
+    return require('../game/monarchs').seatSkillsOf(me);
   };
 
   // .seat_skills - list your seat's four skills.

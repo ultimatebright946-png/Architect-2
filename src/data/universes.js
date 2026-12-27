@@ -12,7 +12,7 @@ const SEAT_TITLES = [
 
 const UNIVERSES = SEAT_TITLES.map((title, i) => ({
   id: i + 1,
-  name: `Universe ${i + 1} (${title})`,
+  name: `${i + 1}`,
   locations: [`Location ${i + 1}A`, `Location ${i + 1}B`],
 }));
 

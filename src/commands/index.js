@@ -87,6 +87,8 @@ function createCommands() {
     const me = store.player(sender.id, sender.name);
     const spell = getSpell(args[0]);
     if (!spell || !(me.progress?.spells || []).includes(spell.n)) return 'You do not know that spell. Usage: .cast_spell <number>';
+    const gone = require('../game/concepts').blocked(store, spell);
+    if (gone) return gone;
     const mana = me.mana ?? DEFAULT_MANA;
     if (mana < spell.mana) return `Not enough mana: ${spell.name} needs ${spell.mana}, you have ${mana}.`;
     me.mana = mana - spell.mana;
@@ -231,12 +233,10 @@ function createCommands() {
   // .setseat <universe_number> <player_number> - owner gives a monarch/ruler seat.
   add(['setseat'], ({ store, isOwner, args }) => {
     if (!isOwner) return 'Only the owner can set seats.';
-    const n = Number(args[0]);
-    if (!getUniverse(n)) return `Seats run 1-${UNIVERSES.length}.`;
     const p = store.player(args[1], args[1]);
-    p.seat = n;
-    store.save();
-    return `${p.name} now holds ${SEAT_TITLES[n - 1]}.`;
+    const r = require('../game/monarchs').appoint(store, Number(args[0]), p);
+    if (r.ok) store.save();
+    return r.msg;
   });
 
   // ---------- universes ----------
@@ -330,6 +330,8 @@ function createCommands() {
   table.cast_spell = (ctx) => {
     const spell = getSpell(ctx.args[0]);
     if (spell && duels.has(ctx.sender.id)) {
+      const gone = require('../game/concepts').blocked(ctx.store, spell);
+      if (gone) return gone;
       return act(ctx.store, ctx.sender, { type: 'spell', n: spell.n });
     }
     return castOutsideDuel(ctx);
@@ -351,6 +353,15 @@ function createCommands() {
   // Hunter commands from the old bot. Names already taken here are skipped (see commands/hunter.js).
   const { addHunterCommands } = require('./hunter');
   addHunterCommands(table);
+  const { addMonarchCommands } = require('./monarch');
+  addMonarchCommands(table);
+  const { addCreatorCommands } = require('./creator');
+  addCreatorCommands(table);
+  require('./skillgen').addSkillGenCommands(table);
+  require('./dungeon').addDungeonCommands(table);
+  require('./battle').addBattleCommands(table);
+  require('./btg').addBtgCommands(table);
+  require('./economy').addEconomyCommands(table);
 
   // .menu - the list of commands.
   const { menuText } = require('./menu');
