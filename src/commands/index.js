@@ -380,6 +380,7 @@ function createCommands() {
   require('./accounts').addAccountCommands(table);
   require('./quests').addQuestCommands(table);
   require('./wat').addWatCommands(table);
+  require('./downloads').addDownloadCommands(table);
 
   // .menu - the list of commands.
   const { menuText } = require('./menu');

@@ -144,13 +144,23 @@ async function start({ authDir = './auth', bot = createBot() } = {}) {
       const cmdText = text.trim();
       const wantsPicture = /^\.(settheme|setwallpaper|sticker|s|soundsticker|ssticker)\b/i.test(cmdText) && quotedCtx?.quotedMessage?.imageMessage;
       const wantsSticker = /^\.(toimage|toimg)\b/i.test(cmdText) && quotedCtx?.quotedMessage?.stickerMessage;
-      if (wantsPicture || wantsSticker) {
+      // A video for .tomp3: either replied to, or sent with the command as its caption.
+      const wantsVideo = /^\.tomp3\b/i.test(cmdText) && quotedCtx?.quotedMessage?.videoMessage;
+      const ownVideo = /^\.tomp3\b/i.test(cmdText) && m.message.videoMessage && !quotedCtx?.quotedMessage;
+      // A profile picture for .pfp: the mentioned person, or the sender.
+      let profileUrl = null;
+      if (/^\.pfp\b/i.test(cmdText)) {
+        profileUrl = await sock.profilePictureUrl(mentions[0] || senderId, 'image').catch(() => null);
+      }
+      if (ownVideo) {
+        quotedImage = await downloadMediaMessage({ key: m.key, message: m.message }, 'buffer', {}).catch(() => null);
+      } else if (wantsPicture || wantsSticker || wantsVideo) {
         quotedImage = await downloadMediaMessage(
           { key: { remoteJid: jid, id: quotedCtx.stanzaId, participant: quotedCtx.participant }, message: quotedCtx.quotedMessage },
           'buffer', {},
         ).catch(() => null);
       }
-      let reply = bot.handle(text, sender, { chat: jid, mentions, target, group, quotedImage });
+      let reply = bot.handle(text, sender, { chat: jid, mentions, target, group, quotedImage, profileUrl });
       if (reply === null && /@architect|\?$/i.test(text)) {
         reply = await ai.reply(text);
       }

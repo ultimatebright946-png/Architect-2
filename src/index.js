@@ -65,6 +65,7 @@ function createBot({ dataFile = path.join(__dirname, '..', 'data', 'db.json'), o
       mentions: opts.mentions || [],
       group: opts.group || null,
       quotedImage: opts.quotedImage || null,
+      profileUrl: opts.profileUrl || null,
       isOwner: Boolean(owner) && normaliseNumber(sender.number || sender.id) === owner,
     });
     // Achievements earned by this command are announced under its reply.
