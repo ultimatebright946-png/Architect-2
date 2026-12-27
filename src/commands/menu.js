@@ -10,7 +10,7 @@ const SECTIONS = [
   { icon: '👤', title: 'ᴘʀᴏꜰɪʟᴇ & ʀᴀɴᴋs', cmds: ['profile', 'stats', 'status', 'hunter', 'hunterinfo', 'rank', 'exp', 'xp', 'level', 'top', 'toph', 'hunterboard', 'lb', 'leaderboard', 'class', 'classes', 'combatclass', 'combatclasses', 'hunterclass', 'race', 'myrace', 'allocate', 'addpoint', 'spend', 'mana', 'mp', 'claim_gift', 'xmas', 'newyear'] },
   { icon: '🗿', title: 'sᴛᴀɴᴅs', cmds: ['stand', 'awaken', 'standawaken', 'standcreate', 'changestand', 'mystand', 'standinfo'] },
   { icon: '🌑', title: 'ʜᴜɴᴛᴇʀ', cmds: ['move', 'gate', 'hunt', 'hunt1', 'dungeons', 'skills', 'skillup', 'upgradeskill', 'hunterskills', 'learned', 'spells', 'cast_spell', 'use_skill', 'skillgen', 'genskills', 'minerals'] },
-  { icon: '🐾', title: 'ᴘᴏᴋᴇᴍᴏɴ', cmds: ['pokemon', 'pokedex'] },
+  { icon: '🐾', title: 'ᴘᴏᴋᴇᴍᴏɴ', cmds: ['pokemon', 'pokedex', 'catch', 'party', 'switch', 'choosepokemon', 'starter', 'pc1', 'pc2', 'pc3', 'pc4'] },
   { icon: '⚔️', title: 'ʙᴀᴛᴛʟᴇ', cmds: ['pvp', 'accept', 'decline', 'attack', 'pvp4', 'hit', 'boss', 'fight', 'fightstatus', 'battlestatus', 'forfeit', 'punch', 'kick', 'slash', 'parry', 'dodge', 'jump', 'block', 'counter', 'charge', 'skill', 'ultimate', 'retreat', 'finish'] },
   { icon: '🌀', title: 'ᴜɴɪᴠᴇʀsᴇs', cmds: ['warp_universe', 'star_tl', 'star_info', 'create_universe', 'delete_universe', 'bring_back_universe', 'list_universe+', 'list_universe-', 'concepts', 'deleteconcept', 'restoreconcept'] },
   { icon: '📜', title: 'ǫᴜᴇsᴛs, ᴍᴀᴘ & ᴄʜᴀʀᴍs', cmds: ['explore', 'ex', 'rest', 'camp', 'bench', 'spot', 'map', 'zones', 'travel', 'quests', 'quest', 'journal', 'startquest', 'abandon', 'artifacts', 'equipcharm', 'unequip', 'gear', 'equipment'] },

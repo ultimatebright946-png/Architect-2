@@ -7,6 +7,7 @@ const seatSkills = require('../data/seat_skills');
 
 let duelAct = null;      // set by commands/extra.js: (store, sender, action) => message | null (null when not in a duel)
 function setDuelAct(fn) { duelAct = fn; }
+function getDuelAct() { return duelAct; }
 
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const isMonarchSeat = (seat) => /Monarch/.test(seat.title);
@@ -70,4 +71,4 @@ function addPowerCommands(table) {
   return { skipped };
 }
 
-module.exports = { addPowerCommands, setDuelAct };
+module.exports = { addPowerCommands, getDuelAct, setDuelAct };
