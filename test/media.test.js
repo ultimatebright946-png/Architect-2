@@ -52,3 +52,16 @@ test('.soundsticker needs a picture and a song', () => {
   assert.match(table.soundsticker({ args: ['x'], chat: 'c', quotedImage: null }), /Reply to a picture/);
   assert.match(table.soundsticker({ args: [], chat: 'c', quotedImage: Buffer.from('x') }), /Use: reply/);
 });
+
+test('.toimage turns a quoted sticker into a PNG picture', async () => {
+  const table = createCommands();
+  const webp = await toSticker(await sharp({ create: { width: 60, height: 60, channels: 3, background: '#abcdef' } }).png().toBuffer());
+  assert.strictEqual(table.toimage({ args: [], chat: 'c', quotedImage: webp }), '');
+  let out = [];
+  for (let i = 0; i < 50 && !out.length; i++) {
+    await new Promise((r) => setTimeout(r, 20));
+    out = outbox.drain();
+  }
+  assert.ok(out[0] && out[0].message.image, 'expected a picture message');
+  assert.equal((await sharp(out[0].message.image).metadata()).format, 'png');
+});

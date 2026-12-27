@@ -65,6 +65,16 @@ function addMediaCommands(table) {
     return '';
   });
 
+  // A sticker turned back into a picture. Animated stickers give their first frame.
+  add(['toimage', 'toimg'], (ctx) => {
+    if (!ctx.quotedImage) return 'Reply to a sticker with .toimage';
+    outbox.later(sharp(ctx.quotedImage).png().toBuffer().then(
+      (image) => ({ chat: ctx.chat, message: { image } }),
+      () => ({ chat: ctx.chat, message: { text: '❌ I could not turn that sticker into a picture.' } }),
+    ));
+    return '';
+  });
+
   return { skipped };
 }
 

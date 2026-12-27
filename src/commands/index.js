@@ -379,6 +379,7 @@ function createCommands() {
   require('./association').addAssociationCommands(table);
   require('./accounts').addAccountCommands(table);
   require('./quests').addQuestCommands(table);
+  require('./wat').addWatCommands(table);
 
   // .menu - the list of commands.
   const { menuText } = require('./menu');
