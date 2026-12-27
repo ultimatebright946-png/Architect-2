@@ -48,7 +48,7 @@ test('.settheme everyone is admin-only in a group, and saves a picture for the g
 test('.resettheme removes a theme', async () => {
   const bot = createBot({ dataFile: null, ownerNumber: '2340000000' });
   const picture = await themes.textCard('theme');
-  bot.handle('.setwallpaper you', MEMBER, { chat: GC, group, quotedImage: picture });
+  bot.handle('.settheme you', MEMBER, { chat: GC, group, quotedImage: picture });
   await flush();
   const file = bot.store.data.themes[MEMBER.id];
   assert.ok(fs.existsSync(file));

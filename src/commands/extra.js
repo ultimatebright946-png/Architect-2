@@ -159,20 +159,7 @@ function createExtra({ duels, challenges, matches, lobby }) {
 
   // ---------- guilds ----------
 
-  add(['guild'], ({ store, sender, target, args }) => {
-    const me = store.player(sender.id, sender.name);
-    const [sub, ...rest] = args;
-    let r;
-    if (sub === 'create') r = guilds.create(store, me, rest.join(' '));
-    else if (sub === 'invite') r = guilds.invite(store, me, target ? store.player(target.id, target.name) : null);
-    else if (sub === 'accept') r = guilds.accept(store, me);
-    else if (sub === 'war') {
-      const key = rest.join(' ').toLowerCase();
-      r = guilds.war(store, me, key, (id) => store.player(id).stats.str);
-    } else return 'Usage: .guild create|invite|accept|war <name>';
-    store.save();
-    return r.msg;
-  });
+  add(['guild'], (ctx) => require('./guilds').guildHub(ctx));
 
   // ---------- bosses ----------
 

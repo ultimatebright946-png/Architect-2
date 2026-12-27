@@ -141,7 +141,7 @@ async function start({ authDir = './auth', bot = createBot() } = {}) {
       // A quoted picture is downloaded for .settheme / .setwallpaper.
       let quotedImage = null;
       const quotedCtx = m.message.extendedTextMessage?.contextInfo;
-      if (/^\.(settheme|setwallpaper)\b/i.test(text.trim()) && quotedCtx?.quotedMessage?.imageMessage) {
+      if (/^\.(settheme|setwallpaper|sticker|s|soundsticker|ssticker)\b/i.test(text.trim()) && quotedCtx?.quotedMessage?.imageMessage) {
         quotedImage = await downloadMediaMessage(
           { key: { remoteJid: jid, id: quotedCtx.stanzaId, participant: quotedCtx.participant }, message: quotedCtx.quotedMessage },
           'buffer', {},

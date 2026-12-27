@@ -83,8 +83,10 @@ test('guild create, invite, accept, and war by total strength', () => {
   const master = b.store.player(A.id, A.name);
   const member = b.store.player(B.id, B.name);
   const rival = b.store.player(C.id, C.name);
+  master.btg = 500;
+  rival.btg = 500;
   b.handle('.guild create Shadows', A);
-  assert.ok(b.handle('.guild invite', A, { target: B }).includes('Invite sent'));
+  assert.ok(b.handle('.guild invite', A, { target: B }).includes('invited to'));
   assert.ok(b.handle('.guild accept', B).includes('joined'));
   b.handle('.guild create Rivals', C);
   master.stats.str = 10;
@@ -97,7 +99,8 @@ test('guild create, invite, accept, and war by total strength', () => {
 test('guild war cooldown stops rapid rematches', () => {
   const b = bot();
   const master = b.store.player(A.id, A.name);
-  b.store.player(C.id, C.name);
+  b.store.player(C.id, C.name).btg = 500;
+  master.btg = 500;
   b.handle('.guild create Shadows', A);
   b.handle('.guild create Rivals', C);
   const first = guilds.war(b.store, master, 'rivals', () => 1, 0);

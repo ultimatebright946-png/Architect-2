@@ -13,6 +13,7 @@ function setup() {
   const store = createStore(null);
   const mk = (id, name) => { const p = store.player(id, name); hunter.create(p, () => 0); return p; };
   const m1 = mk('m1', 'Master One'), m2 = mk('m2', 'Master Two');
+  m1.btg = 500; m2.btg = 500;
   guilds.create(store, m1, 'Creation Trio');
   guilds.create(store, m2, 'Dark Empire');
   const a = ['a1', 'a2', 'a3'].map((id, i) => { const p = mk(id, `Creator ${i + 1}`); p.guild = 'creation trio'; store.data.guilds['creation trio'].members.push(id); return p; });

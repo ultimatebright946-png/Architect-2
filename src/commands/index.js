@@ -372,6 +372,12 @@ function createCommands() {
   require('./stands').addStandCommands(table);
   require('./admin').addAdminCommands(table);
   require('./theme').addThemeCommands(table);
+  require('./guilds').addGuildCommands(table);
+  require('./casino').addCasinoCommands(table);
+  require('./music').addMusicCommands(table);
+  require('./media').addMediaCommands(table);
+  require('./association').addAssociationCommands(table);
+  require('./accounts').addAccountCommands(table);
 
   // .menu - the list of commands.
   const { menuText } = require('./menu');

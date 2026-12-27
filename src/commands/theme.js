@@ -30,7 +30,14 @@ function addThemeCommands(table) {
     return '';
   });
 
-  add(['settheme', 'setwallpaper'], (ctx) => {
+  // WhatsApp wallpapers cannot be set by a bot, so .setwallpaper sends the picture back for the player to save and set by hand.
+  add(['setwallpaper'], (ctx) => {
+    if (!ctx.quotedImage) return 'Reply to a picture with .setwallpaper';
+    outbox.later(Promise.resolve({ chat: ctx.chat, message: { image: ctx.quotedImage, caption: '🖼️ Here is your wallpaper. Save it, then set it yourself: WhatsApp > Settings > Chats > Wallpaper. I cannot change the wallpaper for you.' } }));
+    return '';
+  });
+
+  add(['settheme'], (ctx) => {
     const scope = (ctx.args[0] || 'you').toLowerCase();
     if (!['you', 'everyone'].includes(scope)) return 'Use: reply to a picture with .settheme everyone (or .settheme you)';
     if (!ctx.quotedImage) return 'Reply to a picture with .settheme everyone';
