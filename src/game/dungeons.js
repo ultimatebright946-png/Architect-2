@@ -162,3 +162,43 @@ function equip(p, q) {
 }
 
 module.exports = { RANKS, MINERALS, WEAPONS, STONE_PRICE, findRank, findWeapon, rankIdx, active, spawn, mayEnter, rewards, grant, mineralText, sell, forge, equip, priceOf };
+
+// Called when a hunter wins the fight that was started by .enter. Marks the gate cleared, pays the rewards and counts the clear.
+function clear(p, d, now = Date.now()) {
+  if (!d || d.claimed[p.id]) return null;
+  d.claimed[p.id] = true;
+  const rw = rewards(d);
+  grant(p, rw);
+  require('./xp').grantXp(p, rw.xp, now);
+  const records = require('./records');
+  records.bump(p, 'dungeons');
+  return rw;
+}
+
+// A private gate for one hunter, bought with gold.
+function spawnPrivate(store, rank, owner, where, now = Date.now()) {
+  const d = spawn(store, rank, where, now);
+  if (d) d.owner = owner;
+  return d;
+}
+
+// Weapon value when a weapon is sold to the System or to another hunter (a simple rule: attack times ten).
+const weaponValue = (w) => (w && w.atk ? w.atk * 10 : 0);
+
+module.exports.clear = clear;
+module.exports.spawnPrivate = spawnPrivate;
+module.exports.weaponValue = weaponValue;
+module.exports.findOwnedWeapon = function findOwnedWeapon(p, q) {
+  const h = hunter.hunterOf(p);
+  const w = findWeapon(q);
+  return w && (h.weapons || []).find((x) => x.id === w.id) ? { w, owned: h.weapons.find((x) => x.id === w.id) } : null;
+};
+module.exports.removeWeapon = function removeWeapon(p, id) {
+  const h = hunter.hunterOf(p);
+  h.weapons = (h.weapons || []).filter((x) => x.id !== id);
+};
+module.exports.addWeapon = function addWeapon(p, w) {
+  const h = hunter.hunterOf(p);
+  h.weapons = h.weapons || [];
+  if (!h.weapons.some((x) => x.id === w.id)) h.weapons.push({ id: w.id, name: w.name, rarity: w.rarity, atk: w.atk });
+};

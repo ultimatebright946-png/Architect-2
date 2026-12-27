@@ -409,6 +409,8 @@ function finish(f, p) {
     records.bump(p, 'kills');
     require('./army').offerRecruit(p, f.foe.name, false);
     if (f.survival) p.survivalWave = (p.survivalWave || 0) + 1;
+    if (f.dungeon) require('./dungeons').clear(p, f.dungeon, Date.now());
+    if (f.dungeon && f.dungeon.rank) require('./army').offerRecruit(p, 'the gate boss', true);
     if (records.of(p).wins % 10 === 0) btg.earnFromPlay(p, 1);
     const gain = Math.round(40 + f.foe.lvl * 12);
     const gained = xp.grantXp(p, gain);
