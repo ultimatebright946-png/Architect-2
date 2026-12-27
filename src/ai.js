@@ -29,16 +29,47 @@ async function askGroq(prompt, key, fetchFn, system = ARCH_SYSTEM) {
   return json.choices[0].message.content;
 }
 
-async function reply(text, { env = process.env, fetchFn = fetch, rng, persona } = {}) {
-  const groq = env.GROQ_API_KEY;
-  if (!groq) return fallback(text, rng);
-  const system = persona ? `You are ${persona}, a funny, sassy anime character chatting on WhatsApp. Reply short, in English, with emojis. Max 3 lines.` : ARCH_SYSTEM;
-  try {
-    return await askGroq(text, groq, fetchFn, system);
-  } catch (e) {
-    // Daily limit or outage: stay quiet-ish rather than crash.
-    return fallback(text, rng);
-  }
+
+// Google Gemini (GEMINI_API_KEY). The key goes in a header, not the URL. Model: GEMINI_MODEL, default gemini-2.0-flash.
+async function askGemini(prompt, key, fetchFn, system = ARCH_SYSTEM, model = 'gemini-2.0-flash') {
+  const res = await fetchFn(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { maxOutputTokens: 300, temperature: 0.8 },
+    }),
+  });
+  if (!res.ok) throw new Error(`Gemini ${res.status}`);
+  const json = await res.json();
+  const text = json.candidates && json.candidates[0] && json.candidates[0].content
+    && json.candidates[0].content.parts.map((p) => p.text || '').join('').trim();
+  if (!text) throw new Error('Gemini returned no text');
+  return text;
 }
 
-module.exports = { reply, fallback };
+// Groq first (GROQ_API_KEY), then Gemini (GEMINI_API_KEY), then fixed replies. A failing provider falls through to the next.
+async function reply(text, { env = process.env, fetchFn = fetch, rng, persona } = {}) {
+  const groq = env.GROQ_API_KEY;
+  const gemini = env.GEMINI_API_KEY;
+  if (!groq && !gemini) return fallback(text, rng);
+  const system = persona ? `You are ${persona}, a funny, sassy anime character chatting on WhatsApp. Reply short, in English, with emojis. Max 3 lines.` : ARCH_SYSTEM;
+  if (groq) {
+    try {
+      return await askGroq(text, groq, fetchFn, system);
+    } catch (e) {
+      // Daily limit or outage: try the next provider.
+    }
+  }
+  if (gemini) {
+    try {
+      return await askGemini(text, gemini, fetchFn, system, env.GEMINI_MODEL || undefined);
+    } catch (e) {
+      // Outage or quota: fall back to fixed replies.
+    }
+  }
+  return fallback(text, rng);
+}
+
+module.exports = { reply, fallback, askGemini };

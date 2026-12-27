@@ -63,7 +63,22 @@ function startNews(sock, { seen = new Set(), channel = process.env.ANN_CHANNEL }
 async function start({ authDir = './auth', bot = createBot() } = {}) {
   const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, downloadMediaMessage } = require('@whiskeysockets/baileys');
   const { state, saveCreds } = await useMultiFileAuthState(authDir);
-  const sock = makeWASocket({ auth: state, printQRInTerminal: true });
+  // Pairing code instead of QR: set PAIRING_NUMBER (country code, digits only). Only used while the bot is not logged in yet.
+  const pairingNumber = String(process.env.PAIRING_NUMBER || '').replace(/\D/g, '');
+  const wantPairing = Boolean(pairingNumber) && !state.creds.registered;
+  const sock = makeWASocket({ auth: state, printQRInTerminal: !wantPairing });
+  if (wantPairing) {
+    setTimeout(async () => {
+      try {
+        const code = await sock.requestPairingCode(pairingNumber);
+        const pretty = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
+        console.log(`[pairing] Link code for ${pairingNumber}: ${pretty}`);
+        console.log('[pairing] On the phone: WhatsApp > Linked devices > Link a device > Link with phone number instead, then type the code.');
+      } catch (e) {
+        console.error('[pairing] could not get a code:', e.message);
+      }
+    }, 3000);
+  }
 
   sock.ev.on('creds.update', saveCreds);
   sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
