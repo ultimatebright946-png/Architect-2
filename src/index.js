@@ -5,7 +5,7 @@ const { createCommands } = require('./commands');
 const achievements = require('./game/achievements');
 const spawns = require('./game/spawns');
 
-const PREFIX = '.';
+const PREFIX = process.env.PREFIX || '.';
 
 // Turns "2348012345678@s.whatsapp.net", "2348012345678:12@s.whatsapp.net" or "+234 801 234 5678" into "2348012345678".
 function normaliseNumber(value) {

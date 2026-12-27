@@ -17,7 +17,7 @@ async function askGroq(prompt, key, fetchFn, system = ARCH_SYSTEM) {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model: 'openai/gpt-oss-120b',
+      model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: prompt },

@@ -47,7 +47,7 @@ ul{list-style:none;padding:0}li{padding:8px 0;border-bottom:1px solid #2a3150}li
 const accounts = require('./game/accounts');
 
 const COOKIE = 'arch_session';
-const secureCookies = () => /^https:/i.test(process.env.SITE_URL || '');
+const secureCookies = () => /^https:/i.test(process.env.SITE_URL || process.env.PUBLIC_URL || '');
 
 function shell(title, body, script = '') {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

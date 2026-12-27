@@ -3,7 +3,7 @@
 // Logic lives in src/game/accounts.js. Names already in the table are reported in `skipped` and left alone.
 const accounts = require('../game/accounts');
 
-const siteUrl = () => (process.env.SITE_URL || '').replace(/\/+$/, '');
+const siteUrl = () => (process.env.SITE_URL || process.env.PUBLIC_URL || '').replace(/\/+$/, '');
 const siteLine = () => (siteUrl() ? siteUrl() : '(the owner has not set SITE_URL yet)');
 
 function addAccountCommands(table) {

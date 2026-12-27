@@ -1,7 +1,7 @@
 // .menu - laid out like the old bot's menu: boxed sections, one command per row, and a header block.
 // Every command is listed under a section. HIDDEN commands still work but are not shown on the menu.
 const VERSION = '0.1.0';
-const PREFIX = '.';
+const PREFIX = process.env.PREFIX || '.';
 
 // Section titles use the same small-caps style as the old bot.
 const SECTIONS = [

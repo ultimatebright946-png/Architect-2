@@ -33,7 +33,7 @@ function addMiscExtraCommands(table) {
   add(['vault'], (ctx) => (table.bank ? table.bank(ctx) : 'Use .bank'));
 
   add(['minigame', 'arena'], () => {
-    const site = process.env.SITE_URL;
+    const site = process.env.SITE_URL || process.env.PUBLIC_URL;
     return site
       ? `🎮 *SYSTEM ARENA*\nThe arena is not on the new website yet. Your website account is at ${site}`
       : '🎮 *SYSTEM ARENA*\nThe arena is not set up yet. It needs the website (SITE_URL) first.';
