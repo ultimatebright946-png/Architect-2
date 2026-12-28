@@ -4,6 +4,7 @@
 const { getPokemon, rollWild, CATCH_CHANCE } = require('../data/pokemon');
 const { MOVES, STARTERS } = require('../data/pokemon_moves');
 const battle = require('../game/battle');
+const personalKit = require('../game/personal_kit');
 const powers = require('./powers');
 
 const CATCH_COOLDOWN_MS = 60 * 1000;
@@ -62,9 +63,12 @@ function addPokemonPartyCommands(table) {
   add(['choosepokemon', 'starter'], (ctx) => {
     const p = me(ctx);
     if (p.starter || partyOf(p).length) return 'You already have a partner. Use .catch for more.';
+    // Each player has one starter of their own (see game/personal_kit). Only that one can be taken.
+    const own = personalKit.starterFor(p.id);
     const pick = String(ctx.args.join(' ')).trim().toLowerCase();
-    const id = STARTERS.find((s) => s === pick || getPokemon(s).name.toLowerCase() === pick);
-    if (!id) return `Choose once: .choosepokemon <name>\n${STARTERS.map((s) => getPokemon(s).name).join(', ')}`;
+    if (!pick) return `Your starter is *${getPokemon(own).name}*. Use .choosepokemon ${getPokemon(own).name}`;
+    const id = pick === own || getPokemon(own).name.toLowerCase() === pick ? own : null;
+    if (!id) return `That is not your starter. Your starter is *${getPokemon(own).name}*.`;
     p.pokemon.push({ species: id, caughtAt: Date.now(), starter: true });
     p.starter = id;
     p.party = [p.pokemon.length - 1];

@@ -2,6 +2,7 @@
 // Stand commands ported from the old bot's origin.js: standawaken, standcreate, changestand, mystand, standinfo.
 // Names already in the table are reported in `skipped` and left alone.
 const stands = require('../game/stands');
+const personalKit = require('../game/personal_kit');
 
 function addStandCommands(table) {
   const skipped = [];
@@ -14,11 +15,13 @@ function addStandCommands(table) {
 
   add(['standawaken'], ({ store, sender, args }) => {
     const p = me(store, sender);
-    const roster = stands.ROSTER.map((r) => '• ' + r.name).join('\n');
-    if (!args.length) return `Choose once, forever:\n${roster}\n\n.standawaken <name>\nOr .standcreate`;
+    // Each player only sees and may choose their own three stands (see game/personal_kit).
+    const options = personalKit.standOptions(p.id);
+    const roster = options.map((r) => '• ' + r.name).join('\n');
+    if (!args.length) return `Your stands, choose once, forever:\n${roster}\n\n.standawaken <name>\nOr .standcreate`;
     if (stands.holds(p)) return `You already have *${stands.standOf(p).name}*. A stand is forever.`;
     const r = stands.findRoster(args.join(' '));
-    if (!r) return 'No such stand. Send .standawaken for the list.';
+    if (!r || !options.some((o) => o.name === r.name)) return `That stand is not one of yours.\nYour stands:\n${roster}`;
     const card = stands.award(p, r.name, r.type, r.abilities);
     store.save();
     return stands.cardText(card);
