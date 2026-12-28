@@ -16,15 +16,26 @@ function withGc(fn) {
 }
 const inGc = { chat: GC };
 
-test('gambling is closed without GAMBLE_GC, and only works in the official group', () => {
+// Drains the outbox once the queued warning has resolved.
+const drainOutbox = async () => { await new Promise((r) => setImmediate(r)); return require('../src/game/outbox').drain(); };
+
+test('outside the official group, a game sends the menu picture with the responsible-gambling warning', async () => {
   const bot = createBot({ dataFile: null, ownerNumber: '2340000000' });
   delete process.env.GAMBLE_GC;
-  assert.match(bot.handle('.slots 5', PLAYER, inGc), /Gambling is closed/);
-  withGc(() => {
+  require('../src/game/outbox').drain();
+  assert.equal(bot.handle('.slots 5', PLAYER, inGc), '');
+  const [sent] = await drainOutbox();
+  assert.match(sent.message.caption, /Gamble responsibly/);
+  assert.match(sent.message.caption, /official gamble group/);
+  process.env.GAMBLE_GC = GC;
+  try {
     bot.store.player(PLAYER.id, PLAYER.name).btg = 50;
-    assert.match(bot.handle('.slots 5', PLAYER, { chat: OUTSIDE }), /only allowed in the \*official/);
+    assert.equal(bot.handle('.slots 5', PLAYER, { chat: OUTSIDE }), '');
+    assert.match((await drainOutbox())[0].message.caption, /Gamble responsibly/);
     assert.match(bot.handle('.slots 5', PLAYER, inGc), /Slots|🎰/);
-  });
+  } finally {
+    delete process.env.GAMBLE_GC;
+  }
 });
 
 test('a bet must be affordable and inside the limit', () => {

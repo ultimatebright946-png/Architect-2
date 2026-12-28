@@ -7,6 +7,12 @@ const pc = require('../game/playingcards');
 const economy = require('../game/economy');
 const ledger = require('../game/ledger');
 const loans = require('../game/loans');
+const fs = require('fs');
+const path = require('path');
+const outbox = require('../game/outbox');
+const groupLinks = require('../game/group_links');
+
+const MENU_IMAGE = path.join(__dirname, '..', '..', 'media', 'menu.jpg');
 
 const P = '.';
 const MIN = 1;
@@ -28,6 +34,30 @@ function closedText() {
 }
 
 const inOfficial = (ctx) => Boolean(ctx.chat) && ctx.chat === officialId();
+
+// Sent when a game command is used anywhere but the official gamble group: menu.jpg, the group link, and a responsible-gambling note.
+function gambleWarning() {
+  const link = groupLinks.gambleLink();
+  return [
+    '🎰 *Gambling only works in the official gamble group.*',
+    link ? `👉 Join and play there: ${link}` : '👉 The official gamble group link is not set yet. Ask the owner.',
+    '',
+    '⚠️ *Gamble responsibly*',
+    '• Only bet what you can afford to lose.',
+    '• Set a limit before you start, and stop when you reach it.',
+    '• Never gamble to win back losses, or with borrowed money.',
+    '• If it stops being fun, take a break. Check your balance with .balance.',
+  ].join('\n');
+}
+
+function warnOutside(ctx) {
+  const caption = gambleWarning();
+  const message = fs.existsSync(MENU_IMAGE)
+    ? { image: fs.readFileSync(MENU_IMAGE), caption }
+    : { text: caption };
+  outbox.later(Promise.resolve({ chat: ctx.chat, message }));
+  return '';
+}
 
 function overdue(p) {
   const l = loans.state(p);
@@ -72,7 +102,7 @@ function addCasinoCommands(table) {
     else table[n] = fn;
   });
   // Every game command checks the gate first, then the stake.
-  const game = (fn) => (ctx) => (inOfficial(ctx) ? fn(ctx) : closedText());
+  const game = (fn) => (ctx) => (inOfficial(ctx) ? fn(ctx) : warnOutside(ctx));
   const betOr = (ctx, usage, then) => {
     const s = stake(ctx, ctx.args[0], usage);
     if (s.err) return s.err;

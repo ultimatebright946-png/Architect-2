@@ -86,6 +86,14 @@ async function start({ authDir = './auth', bot = createBot() } = {}) {
     if (connection === 'open') {
       Object.assign(groups, await groupLinks.resolveAll(sock));
       console.log('[groups]', JSON.stringify({ gamble: groups.gamble, guildwar: groups.guildwar, news: groups.news, errors: groups.errors }));
+      if (groups.gamble) {
+        try {
+          const code = await sock.groupInviteCode(groups.gamble);
+          if (code) groupLinks.setGambleLink(`https://chat.whatsapp.com/${code}`);
+        } catch (e) {
+          console.log('[groups] could not read the gamble invite link:', e.message);
+        }
+      }
       startNews(sock);
     }
     if (connection === 'close') {

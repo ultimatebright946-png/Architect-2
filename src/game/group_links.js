@@ -38,4 +38,14 @@ async function resolveAll(sock, env = process.env) {
   return out;
 }
 
-module.exports = { parseInviteCode, isGroupId, resolveGroup, resolveAll };
+// The gamble group's join link, for the warning sent outside it. An invite link in GAMBLE_GC is used as it is;
+// a group id gets its invite code from WhatsApp once the bot is connected (see setGambleLink).
+let fetchedGambleLink = null;
+function setGambleLink(url) { fetchedGambleLink = url || null; }
+function gambleLink() {
+  const code = parseInviteCode(process.env.GAMBLE_GC);
+  if (code) return `https://chat.whatsapp.com/${code}`;
+  return fetchedGambleLink;
+}
+
+module.exports = { parseInviteCode, isGroupId, resolveGroup, resolveAll, setGambleLink, gambleLink };
