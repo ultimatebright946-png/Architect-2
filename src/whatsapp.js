@@ -20,6 +20,18 @@ const META_TTL_MS = 60 * 1000;
 const metaCache = new Map();
 const num = (id) => String(id || '').split('@')[0].split(':')[0];
 
+// Newer WhatsApp sends some senders as @lid ids, which are not phone numbers. Use the phone number Baileys knows for them,
+// so owner checks and anything that shows a number work. If there is no mapping, the id is kept.
+async function phoneOf(sock, jid) {
+  if (!String(jid || '').endsWith('@lid')) return jid;
+  try {
+    const pn = await sock.signalRepository?.lidMapping?.getPNForLID?.(jid);
+    return pn || jid;
+  } catch (e) {
+    return jid;
+  }
+}
+
 // Group facts the admin commands need: subject, members, admins, whether the bot is admin. Cached for a minute.
 async function groupInfo(sock, jid) {
   const hit = metaCache.get(jid);
@@ -134,7 +146,7 @@ async function start({ authDir = './auth', bot = createBot() } = {}) {
       const jid = m.key.remoteJid;
       const text = m.message.conversation || m.message.extendedTextMessage?.text || '';
       const senderId = m.key.participant || jid;
-      const sender = { id: senderId, number: senderId, name: m.pushName || 'Hunter' };
+      const sender = { id: senderId, number: await phoneOf(sock, senderId), name: m.pushName || 'Hunter' };
 
       // Commands first; a message that is not a command and asks a question goes to the AI.
       spawns.recordChat(bot.store, jid);

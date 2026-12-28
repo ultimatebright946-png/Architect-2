@@ -27,7 +27,8 @@ test('.profile hides everything from other players by default', () => {
   const b = bot();
   b.store.player(me.id, me.name).btg = 500;
   const out = b.handle('.profile', other, { target: me });
-  assert.ok(!out.includes('BTG'));
+  assert.ok(!out.includes('500'));
+  assert.ok(out.includes('🎴 *BTG:* 🔒'));
   assert.ok(out.includes('Only what the player chooses'));
 });
 
@@ -36,8 +37,8 @@ test('.profile show lets others see just that field', () => {
   b.store.player(me.id, me.name).btg = 500;
   b.handle('.profile show btg', me);
   const out = b.handle('.profile', other, { target: me });
-  assert.ok(out.includes('BTG: 500'));
-  assert.ok(!out.includes('Coins'));
+  assert.ok(out.includes('🎴 *BTG:* 500'));
+  assert.ok(out.includes('🪙 *Coins:* 🔒'));
 });
 
 test('.monitor is owner only', () => {

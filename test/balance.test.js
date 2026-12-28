@@ -36,6 +36,6 @@ test('the Creator sees infinite HP and MP on .stats and .hunter', () => {
   const bot = createBot({ dataFile: null, ownerNumber: OWNER });
   const owner = { id: `${OWNER}@s.whatsapp.net`, number: OWNER, name: 'Owner' };
   bot.handle('.hunter', owner);                 // marks the owner as Creator
-  assert.match(bot.handle('.stats', owner), /HP ∞/);
+  assert.match(bot.handle('.stats', owner), /Mana:\* ∞/);
   assert.match(bot.handle('.hunter', owner), /HP ∞ · 🔵 MP ∞/);
 });

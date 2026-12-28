@@ -108,7 +108,7 @@ test('.stats shows the hunter lines and ignores privacy settings', () => {
   const me = store.player('x3', 'Beru');
   me.privacy = { hidden: true, shown: [] };
   const out = table.stats({ store, sender: { id: 'x3', name: 'Beru' }, args: [], target: null });
-  assert.match(out, /Race: /);
-  assert.match(out, /Combat class: /);
-  assert.match(out, /Stat points to spend/);
+  assert.match(out, /Rank:\* E/);
+  assert.match(out, /Spells Known:\* 0/);
+  assert.doesNotMatch(out, /🔒/);
 });

@@ -54,20 +54,11 @@ function createExtra({ duels, challenges, matches, lobby }) {
   add(['stats'], ({ store, sender }) => {
     const me = vitals.ensure(store.player(sender.id, sender.name));
     const stand = require('../game/stands').standOf(me);
-    const lines = [
-      `*${me.name}*`,
-      `Rank: ${me.rank}   Level: ${me.level}`,
-      `Speciality: ${me.speciality || 'none'}`,
-      `Class: ${(me.classes || []).join(', ') || 'none'}`,
-      `Stand: ${stand ? `${stand.name} (level ${me.standLevel || 0})` : 'none'}`,
-      `Pokemon: ${me.pokemon.length}`,
-      me.creator ? 'HP ∞   MP ∞' : `HP ${me.hp}/${vitals.maxHp(me)}   MP ${me.mana}/${vitals.maxMp(me)}`,
-      `STR ${me.stats.str}  AGI ${me.stats.agi}  INT ${me.stats.int}  VIT ${me.stats.vit}  DEF ${me.stats.def}`,
-      `Honor: ${honor.honorOf(me)}`,
-      ...hunterLines(me),
-    ];
     store.save();
-    return lines.join('\n');
+    return require('../game/status_card').cardFor(me, () => true, {
+      standName: stand ? stand.name : undefined,
+      mana: me.creator ? '∞' : me.mana,
+    });
   });
 
   // ---------- duels ----------

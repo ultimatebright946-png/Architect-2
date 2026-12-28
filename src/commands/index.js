@@ -9,6 +9,7 @@ const gates = require('../game/gates');
 const discovery = require('../game/discovery');
 const universes = require('../game/universes');
 const honor = require('../game/honor');
+const { cardFor } = require('../game/status_card');
 const events = require('../game/events');
 const stands = require('../game/stands');
 
@@ -38,22 +39,13 @@ function createCommands() {
 
     const who = target ? store.player(target.id, target.name) : me;
     const isOwner = who.id === me.id;
-    const lines = [`*${who.name}*`, `Rank: ${who.rank}`, `Level: ${who.level}`];
     const visible = (field) => isOwner || who.privacy.shown.includes(field);
-
-    if (visible('stats')) lines.push(`STR ${who.stats.str} AGI ${who.stats.agi} INT ${who.stats.int} VIT ${who.stats.vit} DEF ${who.stats.def}`);
-    if (visible('stand')) lines.push(`Stand: ${stands.standOf(who)?.name || 'none'}`);
-    if (visible('pokemon')) lines.push(`Pokemon: ${who.pokemon.length}`);
-    if (visible('btg')) lines.push(`BTG: ${who.btg}`);
-    if (visible('coins')) lines.push(`Coins: ${who.coins}`);
-    if (visible('gems')) lines.push(`Gems: ${who.gems || 0}`);
-    if (visible('mana')) lines.push(`Mana: ${who.mana ?? DEFAULT_MANA}`);
-    if (visible('zone')) lines.push(`Zone: ${who.zone.x},${who.zone.y}`);
-    if (visible('spells')) lines.push(`Spells known: ${(who.progress?.spells || []).length}`);
-    if (visible('skills')) lines.push(`Skills known: ${(who.progress?.skills || []).length}`);
-    if (visible('universe')) lines.push(`Universe: ${who.universe || 'none'}`);
-    if (!isOwner) lines.push('(Only what the player chooses to show is visible.)');
-    return lines.join('\n');
+    const card = cardFor(who, visible, {
+      standName: stands.standOf(who)?.name,
+      mana: who.mana ?? DEFAULT_MANA,
+    });
+    if (!isOwner) return `${card}\n(Only what the player chooses to show is visible.)`;
+    return card;
   });
 
   // .stand - show your stand, or list all stands.
