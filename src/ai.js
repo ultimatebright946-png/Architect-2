@@ -30,8 +30,8 @@ async function askGroq(prompt, key, fetchFn, system = ARCH_SYSTEM) {
 }
 
 
-// Google Gemini (GEMINI_API_KEY). The key goes in a header, not the URL. Model: GEMINI_MODEL, default gemini-2.0-flash.
-async function askGemini(prompt, key, fetchFn, system = ARCH_SYSTEM, model = 'gemini-2.0-flash') {
+// Google Gemini (GEMINI_API_KEY). The key goes in a header, not the URL. Model: GEMINI_MODEL, default gemini-2.5-flash.
+async function askGemini(prompt, key, fetchFn, system = ARCH_SYSTEM, model = 'gemini-2.5-flash') {
   const res = await fetchFn(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
@@ -59,14 +59,14 @@ async function reply(text, { env = process.env, fetchFn = fetch, rng, persona } 
     try {
       return await askGroq(text, groq, fetchFn, system);
     } catch (e) {
-      // Daily limit or outage: try the next provider.
+      console.error('[ai] Groq failed, trying Gemini:', e.message);
     }
   }
   if (gemini) {
     try {
       return await askGemini(text, gemini, fetchFn, system, env.GEMINI_MODEL || undefined);
     } catch (e) {
-      // Outage or quota: fall back to fixed replies.
+      console.error('[ai] Gemini failed, using fixed replies:', e.message);
     }
   }
   return fallback(text, rng);

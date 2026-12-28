@@ -12,6 +12,7 @@ const outbox = require('./game/outbox');
 const sentLog = require('./game/sent_log');
 const groupops = require('./game/groupops');
 const themes = require('./game/themes');
+const { splitMenu, chunkMenu } = require('./commands/menu');
 let spawnTimer = null;
 let outTimer = null;
 
@@ -183,12 +184,15 @@ async function start({ authDir = './auth', bot = createBot() } = {}) {
       if (reply === null && /@architect|\?$/i.test(text)) {
         reply = await ai.reply(text);
       }
-      // .menu goes out with the Solo Leveling picture first, then the list.
+      // .menu goes out as one picture with the header as its caption, then the full list as text, like the old bot.
       const menuPicture = themes.themeFor(bot.store, jid, senderId) || MENU_IMAGE;
       if (/^\.menu\b/i.test(text.trim()) && reply && fs.existsSync(menuPicture)) {
-        await sock.sendMessage(jid, { image: fs.readFileSync(menuPicture) }, { quoted: m });
+        const { caption, rest } = splitMenu(reply);
+        await sock.sendMessage(jid, { image: fs.readFileSync(menuPicture), caption }, { quoted: m });
+        for (const chunk of chunkMenu(rest)) await sock.sendMessage(jid, { text: chunk });
+      } else if (reply) {
+        await sock.sendMessage(jid, { text: reply }, { quoted: m });
       }
-      if (reply) await sock.sendMessage(jid, { text: reply }, { quoted: m });
     }
   });
 

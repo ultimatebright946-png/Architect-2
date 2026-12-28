@@ -65,10 +65,10 @@ function menuText(allCommands) {
   const total = allCommands.length;
   const lines = [
     box('🜏', 'ᴀʀᴄʜɪᴛᴇᴄᴛ 2'),
-    `┃ 𖤓 Prefix: ${PREFIX}`,
-    `┃ 𖤓 Name: Architect 2`,
-    `┃ 𖤓 Version: ${VERSION}`,
-    `┃ 𖤓 Total Commands: ${total}`,
+    `┃ ☼ Prefix: ${PREFIX}`,
+    `┃ ☼ Name: Architect 2`,
+    `┃ ☼ Version: ${VERSION}`,
+    `┃ ☼ Total Commands: ${total}`,
     '╰━━━━━━━━━━━━━╯',
     '',
     'ꕥ .profile to see your hunter (only what you choose to show)',
@@ -100,4 +100,25 @@ function menuText(allCommands) {
   return lines.join('\n');
 }
 
-module.exports = { menuText, SECTIONS, HIDDEN, isHidden };
+// The menu goes out as the picture with a caption (the header block and the two tips), then the full list as text.
+// Returns { caption, rest }. If the menu has no tips block, the whole text is the caption.
+function splitMenu(text) {
+  const at = text.indexOf('ꕥ .move');
+  const end = at === -1 ? -1 : text.indexOf('\n\n', at);
+  if (end === -1) return { caption: text, rest: '' };
+  return { caption: text.slice(0, end).trim(), rest: text.slice(end).trim() };
+}
+
+// Groups the list into messages of at most max characters, breaking only between blocks.
+function chunkMenu(text, max = 3500) {
+  const out = [];
+  let cur = '';
+  for (const block of text.split('\n\n')) {
+    if (cur && (cur + '\n\n' + block).length > max) { out.push(cur); cur = block; }
+    else cur = cur ? cur + '\n\n' + block : block;
+  }
+  if (cur.trim()) out.push(cur);
+  return out;
+}
+
+module.exports = { menuText, splitMenu, chunkMenu, SECTIONS, HIDDEN, isHidden };
