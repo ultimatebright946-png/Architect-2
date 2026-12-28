@@ -42,7 +42,7 @@ function createCommands() {
     const visible = (field) => isOwner || who.privacy.shown.includes(field);
     const card = cardFor(who, visible, {
       standName: stands.standOf(who)?.name,
-      mana: who.mana ?? DEFAULT_MANA,
+      mana: require('../game/vitals').ensure(who).mana,
     });
     if (!isOwner) return `${card}\n(Only what the player chooses to show is visible.)`;
     return card;
