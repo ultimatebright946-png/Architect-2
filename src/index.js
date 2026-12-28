@@ -16,7 +16,9 @@ function normaliseNumber(value) {
 function createBot({ dataFile = path.join(__dirname, '..', 'data', 'db.json'), ownerNumber = process.env.OWNER_NUMBER } = {}) {
   const store = createStore(dataFile);
   const commands = createCommands();
-  const owner = normaliseNumber(ownerNumber);
+  // OWNER_NUMBER may list several numbers, separated by commas. Each one is checked on its own.
+  const owners = String(ownerNumber || '').split(',').map(normaliseNumber).filter(Boolean);
+  const isOwnerNumber = (sender) => owners.includes(normaliseNumber(sender.number || sender.id));
 
   // sender: { id, name, number? }; opts: { target, rng, now }
   function handle(text, sender, opts = {}) {
@@ -42,11 +44,11 @@ function createBot({ dataFile = path.join(__dirname, '..', 'data', 'db.json'), o
     if (!fn) return null;
 
     // A dormant Architect answers only the owner. A bound player cannot send commands.
-    const ownerSender = Boolean(owner) && normaliseNumber(sender.number || sender.id) === owner;
+    const ownerSender = isOwnerNumber(sender);
     if (store.data.locked && !ownerSender) return null;
     if (!ownerSender && store.data.players[sender.id] && store.data.players[sender.id].banned) return null;
     const me = store.player(sender.id, sender.name);
-    if (owner && normaliseNumber(sender.number || sender.id) === owner) me.creator = true;
+    if (isOwnerNumber(sender)) me.creator = true;
     me.history = me.history || { commands: 0 };
     me.history.commands += 1;
     spawns.markActive(me, opts.now || Date.now());
@@ -67,7 +69,7 @@ function createBot({ dataFile = path.join(__dirname, '..', 'data', 'db.json'), o
       group: opts.group || null,
       quotedImage: opts.quotedImage || null,
       profileUrl: opts.profileUrl || null,
-      isOwner: Boolean(owner) && normaliseNumber(sender.number || sender.id) === owner,
+      isOwner: isOwnerNumber(sender),
     });
     // Achievements earned by this command are announced under its reply.
     const news = achievements.check(me);
