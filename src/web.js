@@ -84,6 +84,7 @@ input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px rgba(231,
 .box{margin-top:16px}
 .box p{margin:8px 0}
 .box b{color:var(--gold2)}
+.card-text{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;line-height:1.35;color:var(--gold2);white-space:pre;overflow:auto;background:rgba(5,10,31,.7);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 auto 18px;max-width:440px}
 .profile-head{text-align:center;margin-bottom:18px}
 .profile-head h1{color:var(--gold2);font-size:2rem}
 @media (max-width:820px){.hero{grid-template-columns:1fr;padding-top:28px}.quick{grid-template-columns:1fr 1fr 1fr}.topbar{padding:12px 16px}}
@@ -199,8 +200,23 @@ t.onsubmit=async e=>{e.preventDefault();done(await post('/api/login/verify',{tic
   `const f=document.getElementById('f');f.onsubmit=async e=>{e.preventDefault();const r=await post('/api/link',Object.fromEntries(new FormData(f)));if(r.ok)location.href='/account';else say(r.msg);};`, 'link'),
 };
 
-function accountPage(info) {
+// The same player card the bot shows for .profile, as plain text for the page.
+function playerCard(store, acc) {
+  const p = store.data.players[acc.uid];
+  if (!p) return '';
+  const vitals = require('./game/vitals');
+  const stands = require('./game/stands');
+  const v = vitals.ensure(p);
+  const text = require('./game/status_card').cardFor(p, () => true, {
+    standName: stands.standOf(p)?.name,
+    mana: p.creator ? '∞' : v.mana,
+  });
+  return text.replace(/\*/g, '');
+}
+
+function accountPage(info, card = '') {
   return shell('Profile', `<div class="profile-head"><h1>${esc(info.username)}</h1><p class="muted">Archangel System · your profile</p></div>
+${card ? `<pre class="card-text">${esc(card)}</pre>` : ''}
 <div class="frame">
   <div class="rank"><span>Level: <b>${esc(info.level)}</b></span><span>BTG: <b>${esc(info.btg)}</b></span></div>
   <div class="box" style="margin-top:12px"><p>Two-factor sign-in (WhatsApp code): <b id="tf">${info.twofa ? 'ON' : 'OFF'}</b></p>
@@ -257,7 +273,7 @@ async function accountRoute(store, req, res, path) {
   if (isGet && path === '/account') {
     const acc = accounts.sessionAccount(store, readToken(req));
     if (!acc) { res.writeHead(302, { Location: '/login' }); res.end(); return true; }
-    sendHtml(res, accountPage(accounts.publicInfo(store, acc)));
+    sendHtml(res, accountPage(accounts.publicInfo(store, acc), playerCard(store, acc)));
     return true;
   }
   if (!path.startsWith('/api/')) return false;
@@ -335,4 +351,4 @@ function serve({ port = Number(process.env.PORT) || 3000, store = null } = {}) {
   return server;
 }
 
-module.exports = { serve, page, handler, makeHandler };
+module.exports = { serve, page, handler, makeHandler, playerCard };
