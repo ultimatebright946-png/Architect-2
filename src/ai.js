@@ -57,19 +57,25 @@ async function reply(text, { env = process.env, fetchFn = fetch, rng, persona } 
   const system = persona ? `You are ${persona}, a funny, sassy anime character chatting on WhatsApp. Reply short, in English, with emojis. Max 3 lines.` : ARCH_SYSTEM;
   if (groq) {
     try {
-      return await askGroq(text, groq, fetchFn, system);
+      return allowed(await askGroq(text, groq, fetchFn, system), text, rng);
     } catch (e) {
       console.error('[ai] Groq failed, trying Gemini:', e.message);
     }
   }
   if (gemini) {
     try {
-      return await askGemini(text, gemini, fetchFn, system, env.GEMINI_MODEL || undefined);
+      return allowed(await askGemini(text, gemini, fetchFn, system, env.GEMINI_MODEL || undefined), text, rng);
     } catch (e) {
       console.error('[ai] Gemini failed, using fixed replies:', e.message);
     }
   }
   return fallback(text, rng);
+}
+
+// Sexual violence is never sent, whatever the prompt. Such a reply is swapped for a fixed one.
+const BLOCKED = /\brap(e|ed|es|ing)?\b|sexual assault/i;
+function allowed(answer, prompt, rng) {
+  return BLOCKED.test(String(answer)) ? fallback(prompt, rng) : answer;
 }
 
 module.exports = { reply, fallback, askGemini };
