@@ -1,6 +1,7 @@
 'use strict';
-// The web homepage: the premium features. A small server on Node's built-in http module, so no new dependencies.
-// Serves GET / (the page) and GET /health (for the host's health check). Listens on PORT (Render sets it).
+// The website: homepage, sign-in, sign-up, link and account pages. A small server on Node's built-in http module,
+// so no new dependencies. Serves GET / (the page), the account pages and /health (for the host's health check).
+// Listens on PORT (Render sets it). The look is the Archangel System theme: deep navy, gold and blue glow.
 const http = require('http');
 const { PACKAGES, GEM_SHOP, PACKAGE_RATE } = require('./game/shop');
 const cards = require('./game/cards');
@@ -17,29 +18,129 @@ const FEATURES = [
   ['🏆', 'Achievements', 'Unlock achievements for BTG and gold.'],
 ];
 
+// One stylesheet for every page. Fonts come from Google Fonts; if they do not load, Georgia and system-ui are used.
+const THEME = `
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap');
+:root{--navy:#050a1f;--navy2:#0c1538;--panel:#0d1839;--line:#2f4f9a;--glow:#3d7bff;--gold:#e7b75a;--gold2:#fff1c2;--text:#e9eeff;--muted:#8fa3d1}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--text);background:radial-gradient(ellipse at top,#0e1f54 0%,var(--navy) 55%,#02040c 100%) fixed;min-height:100vh}
+h1,h2,h3,h4,.brand{font-family:Cinzel,Georgia,serif;letter-spacing:.04em;margin:0}
+a{color:var(--gold2);text-decoration:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;border-bottom:1px solid rgba(61,123,255,.35);background:rgba(5,10,31,.8);backdrop-filter:blur(6px);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.brand{font-size:1.25rem;color:var(--gold);display:flex;align-items:center;gap:10px}
+.brand small{display:block;font-size:.6rem;color:var(--glow);letter-spacing:.5em}
+nav{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav a{color:var(--muted);font-size:.95rem}
+nav a:hover,nav a.on{color:var(--gold);border-bottom:2px solid var(--gold);padding-bottom:3px}
+.btn{display:inline-block;padding:12px 22px;border-radius:6px;font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.06em;cursor:pointer;border:0;font-size:.95rem}
+.btn.gold{background:linear-gradient(180deg,#f6d27a,#c9902f);color:#1a1205;box-shadow:0 0 18px rgba(231,183,90,.35)}
+.btn.ghost{background:transparent;color:var(--glow);border:1px solid var(--glow);box-shadow:0 0 14px rgba(61,123,255,.25)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding:48px 0 32px}
+.tag{display:inline-block;border:1px solid var(--glow);padding:6px 14px;font-size:.75rem;letter-spacing:.2em;color:var(--glow);background:rgba(61,123,255,.08)}
+.hero h1{font-size:clamp(2.2rem,5vw,3.6rem);color:var(--gold2);line-height:1.05;margin:18px 0 12px;text-shadow:0 0 24px rgba(231,183,90,.25)}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--muted);line-height:1.7;max-width:460px}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+.frame{position:relative;border:2px solid var(--gold);border-radius:14px;background:linear-gradient(180deg,rgba(13,24,57,.95),rgba(5,10,31,.95));padding:22px;box-shadow:0 0 0 1px rgba(61,123,255,.4),0 0 40px rgba(61,123,255,.25)}
+.frame::before{content:'';position:absolute;inset:6px;border:1px solid rgba(231,183,90,.35);border-radius:10px;pointer-events:none}
+.sigil{width:86px;height:86px;margin:0 auto 10px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-size:2.2rem;color:var(--gold);box-shadow:0 0 26px rgba(231,183,90,.4),inset 0 0 18px rgba(61,123,255,.4)}
+.rank{display:flex;justify-content:space-between;align-items:center;margin:14px 0;font-family:Cinzel,serif;color:var(--gold2)}
+.rank b{font-size:1.6rem;color:var(--gold)}
+.bar{height:8px;border-radius:4px;background:#101b40;border:1px solid rgba(61,123,255,.4);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--glow),#9ccbff);box-shadow:0 0 10px var(--glow)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-top:14px}
+.stats div{display:flex;justify-content:space-between;color:var(--muted);font-size:.95rem}
+.stats b{color:var(--text)}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+.quick div{border:1px solid rgba(231,183,90,.5);padding:16px 10px;text-align:center;background:rgba(13,24,57,.7)}
+.quick b{display:block;font-family:Cinzel,serif;color:var(--gold);font-size:1.4rem}
+.quick small{color:var(--muted);font-size:.8rem}
+section{padding:36px 0}
+.sec{font-size:1.6rem;color:var(--gold);text-align:center;margin-bottom:6px}
+.sub{color:var(--muted);text-align:center;margin:0 0 24px;font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.card,.feat,.box{position:relative;background:linear-gradient(180deg,rgba(13,24,57,.95),rgba(5,10,31,.95));border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 0 22px rgba(61,123,255,.12)}
+.card.hot,.feat:hover{border-color:var(--gold);box-shadow:0 0 22px rgba(231,183,90,.25)}
+.card h3{color:var(--gold);font-size:1rem}
+.card .big{font-family:Cinzel,serif;font-size:1.7rem;color:var(--gold2);margin:8px 0}
+.card p{margin:4px 0;color:var(--muted)}
+.feat .icon{font-size:2rem}.feat h4{color:var(--gold2);margin:8px 0;font-size:1rem}.feat p{color:var(--muted);margin:0;line-height:1.5;font-size:.92rem}
+ul.gems{list-style:none;padding:0;margin:0;max-width:640px;margin-inline:auto}
+ul.gems li{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid rgba(47,79,154,.6);color:var(--text)}
+ul.gems span{color:var(--glow)}
+.rar{text-align:center;color:var(--muted);line-height:2}
+.foot{border-top:1px solid rgba(231,183,90,.4);margin-top:40px;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;background:rgba(5,10,31,.9)}
+.foot a{color:var(--muted);margin-left:14px}
+.ver{color:var(--muted);font-size:.75rem;letter-spacing:.1em}
+.narrow{max-width:440px;margin:40px auto;padding:0 20px}
+form{display:grid;gap:12px}
+label{display:grid;gap:6px;font-size:.9rem;color:var(--muted)}
+input{padding:12px;border-radius:6px;border:1px solid var(--line);background:#081031;color:var(--text);font-size:1rem}
+input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px rgba(231,183,90,.25)}
+.narrow button,.box button{padding:12px;border:0;border-radius:6px;background:linear-gradient(180deg,#f6d27a,#c9902f);color:#1a1205;font-family:Cinzel,serif;font-weight:700;letter-spacing:.06em;font-size:1rem;cursor:pointer}
+.msg{min-height:1.4em;color:var(--gold);margin-top:12px}
+.muted{color:var(--muted);font-size:.92rem;line-height:1.6}
+.box{margin-top:16px}
+.box p{margin:8px 0}
+.box b{color:var(--gold2)}
+.profile-head{text-align:center;margin-bottom:18px}
+.profile-head h1{color:var(--gold2);font-size:2rem}
+@media (max-width:820px){.hero{grid-template-columns:1fr;padding-top:28px}.quick{grid-template-columns:1fr 1fr 1fr}.topbar{padding:12px 16px}}
+`;
+
+// The top bar and footer shared by every page.
+function chrome(active = '') {
+  const link = (href, label, key) => `<a href="${href}"${active === key ? ' class="on"' : ''}>${label}</a>`;
+  return `<header class="topbar">
+<a class="brand" href="/"><span style="font-size:1.6rem">✟</span><span>ARCHANGEL<small>SYSTEM</small></span></a>
+<nav>${link('/', 'Home', 'home')}${link('/account', 'Profile', 'account')}${link('/#packages', 'Packages', 'packages')}${link('/#gems', 'Gem shop', 'gems')}${link('/#features', 'Features', 'features')}${link('/login', 'Sign in', 'login')}<a class="btn gold" href="/signup" style="padding:9px 16px;font-size:.8rem">PLAY NOW</a></nav>
+</header>`;
+}
+
+function footer() {
+  return `<footer class="foot">
+<span>© 2025 ARCHANGEL SYSTEM — All Realms Reserved · Architect 2</span>
+<span><a href="/#packages">Packages</a><a href="/login">Sign in</a><a href="/signup">Sign up</a></span>
+<span class="ver">v1.0.0 — SEASON I: AWAKENING</span>
+</footer>`;
+}
+
 function page() {
-  const packs = PACKAGES.map((p) => `<div class="card"><h3>${esc(p.id.toUpperCase())}</h3><p class="big">${esc(p.btg)} BTG</p><p>${esc(naira(p.naira))}</p></div>`).join('');
-  const gems = GEM_SHOP.map((i) => `<li>${esc(i.name)} <span>${esc(i.gems)} gems</span></li>`).join('');
+  const packs = PACKAGES.map((p, i) => `<div class="card${i === 1 ? ' hot' : ''}"><h3>${esc(p.id.toUpperCase())}</h3><p class="big">${esc(p.btg)} BTG</p><p>${esc(naira(p.naira))}</p></div>`).join('');
+  const gems = GEM_SHOP.map((i) => `<li><span>${esc(i.name)}</span><span>${esc(i.gems)} gems</span></li>`).join('');
   const feats = FEATURES.map(([icon, title, text]) => `<div class="feat"><div class="icon">${icon}</div><h4>${esc(title)}</h4><p>${esc(text)}</p></div>`).join('');
   const rate = `${PACKAGE_RATE.btg} BTG = ${naira(PACKAGE_RATE.naira)}`;
   const rarities = Object.keys(cards.RARITY).map((r) => `${cards.RARITY[r].icon} ${esc(r)}`).join(' · ');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Architect 2 · Premium</title>
-<style>
-body{margin:0;font-family:system-ui,sans-serif;background:#0b0d14;color:#e8eaf2}
-header{padding:48px 24px;text-align:center;background:linear-gradient(135deg,#1a1f3a,#2b1140)}
-h1{margin:0 0 8px;font-size:2.2rem}h2{margin:0 0 16px}section{padding:32px 24px;max-width:1000px;margin:0 auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.card,.feat{background:#151a2b;border:1px solid #2a3150;border-radius:12px;padding:20px}
-.big{font-size:1.6rem;margin:8px 0;color:#ffd166}.icon{font-size:2rem}
-ul{list-style:none;padding:0}li{padding:8px 0;border-bottom:1px solid #2a3150}li span{float:right;color:#8fd3ff}
-.muted{color:#9aa3bf}
-</style></head><body>
-<header><h1>Architect 2</h1><p class="muted">Premium features · ${esc(rate)}</p></header>
-<section><h2>BTG packages</h2><div class="grid">${packs}</div><p class="muted">Paid by bank transfer. Send .packages in the bot to see how to pay.</p></section>
-<section><h2>Gem shop</h2><ul>${gems}</ul></section>
-<section><h2>Premium features</h2><div class="grid">${feats}</div></section>
-<section><h2>Card rarities</h2><p>${rarities}</p></section>
+<title>Archangel System · Architect 2</title>
+<style>${THEME}</style></head><body>
+${chrome('home')}
+<div class="wrap hero">
+  <div>
+    <span class="tag">SOLO LEVELING SYSTEM // PREMIUM</span>
+    <h1>AWAKEN<br>YOUR <span>DIVINE POWER</span></h1>
+    <p>Your journey begins at Rank E. Train, evolve and ascend through the realms — every stat, every battle, every choice shapes your legend. ${esc(rate)}.</p>
+    <div class="cta"><a class="btn gold" href="/signup">CONTINUE JOURNEY →</a><a class="btn ghost" href="/#packages">VIEW PACKAGES</a></div>
+    <div class="quick" style="margin-top:28px">
+      <div><b>⚔️</b><small>Guild wars</small></div>
+      <div><b>🃏</b><small>Hunter cards</small></div>
+      <div><b>👑</b><small>Monarch seats</small></div>
+    </div>
+  </div>
+  <div class="frame">
+    <div class="sigil">✟</div>
+    <h3 style="text-align:center;color:var(--gold2)">ARCHANGEL · MICHAEL</h3>
+    <div class="rank"><span>Rank: <b>E</b></span><span>Level: <b>1</b></span></div>
+    <div class="bar"><i style="width:0%"></i></div>
+    <div class="stats"><div>STR <b>5</b></div><div>AGI <b>5</b></div><div>INT <b>5</b></div><div>VIT <b>5</b></div><div>DEF <b>5</b></div><div>Mana <b>100</b></div></div>
+  </div>
+</div>
+<section id="packages"><div class="wrap"><h2 class="sec">BTG packages</h2><p class="sub">Premium currency for the bot</p><div class="grid">${packs}</div><p class="muted" style="text-align:center;margin-top:18px">Paid by bank transfer. Send .packages in the bot to see how to pay.</p></div></section>
+<section id="gems"><div class="wrap"><h2 class="sec">Gem shop</h2><p class="sub">Spend gems on items in the bot</p><ul class="gems">${gems}</ul></div></section>
+<section id="features"><div class="wrap"><h2 class="sec">Premium features</h2><p class="sub">Everything the system has to offer</p><div class="grid">${feats}</div></div></section>
+<section><div class="wrap"><h2 class="sec">Card rarities</h2><p class="rar">${rarities}</p></div></section>
+${footer()}
 </body></html>`;
 }
 
@@ -49,22 +150,13 @@ const accounts = require('./game/accounts');
 const COOKIE = 'arch_session';
 const secureCookies = () => /^https:/i.test(process.env.SITE_URL || process.env.PUBLIC_URL || '');
 
-function shell(title, body, script = '') {
+function shell(title, body, script = '', active = '') {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} · Architect 2</title>
-<style>
-body{margin:0;font-family:system-ui,sans-serif;background:#0b0d14;color:#e8eaf2}
-header{padding:24px;background:linear-gradient(135deg,#1a1f3a,#2b1140);display:flex;justify-content:space-between;align-items:center}
-header a{color:#8fd3ff;text-decoration:none;margin-left:14px}
-main{max-width:420px;margin:32px auto;padding:0 20px}
-form{display:grid;gap:12px}label{display:grid;gap:6px;font-size:.9rem;color:#9aa3bf}
-input{padding:10px;border-radius:8px;border:1px solid #2a3150;background:#151a2b;color:#e8eaf2;font-size:1rem}
-button{padding:12px;border:0;border-radius:8px;background:#ffd166;color:#0b0d14;font-weight:700;font-size:1rem;cursor:pointer}
-.msg{min-height:1.4em;color:#ffd166;margin-top:12px}.muted{color:#9aa3bf;font-size:.9rem}
-.box{background:#151a2b;border:1px solid #2a3150;border-radius:12px;padding:20px;margin-top:16px}
-</style></head><body>
-<header><strong>Architect 2</strong><nav><a href="/">Home</a><a href="/login">Sign in</a><a href="/signup">Sign up</a></nav></header>
-<main>${body}</main>
+<title>${esc(title)} · Archangel System</title>
+<style>${THEME}</style></head><body>
+${chrome(active)}
+<main class="narrow">${body}</main>
+${footer()}
 <script>
 async function post(url, data){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return r.json().catch(()=>({ok:false,msg:'Something went wrong.'}));}
 function say(t){document.getElementById('msg').textContent=t;}
@@ -73,7 +165,7 @@ ${script}
 }
 
 const FORMS = {
-  signup: shell('Sign up', `<h2>Create your login</h2>
+  signup: shell('Sign up', `<h2 class="sec" style="font-size:1.4rem">Create your login</h2>
 <p class="muted">Use the WhatsApp number you play with. I will send a code to it.</p>
 <form id="f"><label>WhatsApp number (with country code)<input name="number" inputmode="numeric" required placeholder="2348012345678"></label>
 <label>Username<input name="username" required minlength="3" maxlength="20" placeholder="your_name"></label>
@@ -83,9 +175,9 @@ const FORMS = {
 <div id="msg" class="msg"></div>`,
   `const f=document.getElementById('f'),v=document.getElementById('v');let num='';
 f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));num=d.number;say('Sending...');const r=await post('/api/signup',d);say(r.msg);if(r.ok){f.style.display='none';v.style.display='grid';}};
-v.onsubmit=async e=>{e.preventDefault();const r=await post('/api/signup/verify',{number:num,code:new FormData(v).get('code')});if(r.ok){location.href='/account';}else say(r.msg);};`),
+v.onsubmit=async e=>{e.preventDefault();const r=await post('/api/signup/verify',{number:num,code:new FormData(v).get('code')});if(r.ok){location.href='/account';}else say(r.msg);};`, 'signup'),
 
-  login: shell('Sign in', `<h2>Sign in</h2>
+  login: shell('Sign in', `<h2 class="sec" style="font-size:1.4rem">Sign in</h2>
 <form id="f"><label>Username or WhatsApp number<input name="identifier" required></label>
 <label>Password<input name="password" type="password" required></label><button>Sign in</button></form>
 <div class="box"><p class="muted">No password? Send <b>.weblogin</b> to the bot on WhatsApp and enter the code here instead.</p>
@@ -96,26 +188,28 @@ v.onsubmit=async e=>{e.preventDefault();const r=await post('/api/signup/verify',
 const done=r=>{if(r.ok)location.href='/account';else say(r.msg);};
 f.onsubmit=async e=>{e.preventDefault();const r=await post('/api/login',Object.fromEntries(new FormData(f)));if(r.need2fa){ticket=r.ticket;f.style.display='none';c.style.display='none';t.style.display='grid';say(r.msg);}else done(r);};
 c.onsubmit=async e=>{e.preventDefault();done(await post('/api/login/code',Object.fromEntries(new FormData(c))));};
-t.onsubmit=async e=>{e.preventDefault();done(await post('/api/login/verify',{ticket,code:new FormData(t).get('code')}));};`),
+t.onsubmit=async e=>{e.preventDefault();done(await post('/api/login/verify',{ticket,code:new FormData(t).get('code')}));};`, 'login'),
 
-  link: shell('Link WhatsApp', `<h2>Link your WhatsApp player</h2>
+  link: shell('Link WhatsApp', `<h2 class="sec" style="font-size:1.4rem">Link your WhatsApp player</h2>
 <p class="muted">In WhatsApp, send <b>.linkaccount</b>. Type the code it gives you here, with the username and password you want.</p>
 <form id="f"><label>Link code<input name="code" inputmode="numeric" maxlength="6" required></label>
 <label>Username<input name="username" required minlength="3" maxlength="20"></label>
 <label>Password (8+ characters)<input name="password" type="password" required minlength="8"></label><button>Link account</button></form>
 <div id="msg" class="msg"></div>`,
-  `const f=document.getElementById('f');f.onsubmit=async e=>{e.preventDefault();const r=await post('/api/link',Object.fromEntries(new FormData(f)));if(r.ok)location.href='/account';else say(r.msg);};`),
+  `const f=document.getElementById('f');f.onsubmit=async e=>{e.preventDefault();const r=await post('/api/link',Object.fromEntries(new FormData(f)));if(r.ok)location.href='/account';else say(r.msg);};`, 'link'),
 };
 
 function accountPage(info) {
-  return shell('Account', `<h2>Hi, ${esc(info.username)}</h2>
-<div class="box"><p>BTG: <b>${esc(info.btg)}</b> · Level: <b>${esc(info.level)}</b></p>
-<p>Two-factor sign-in (WhatsApp code): <b id="tf">${info.twofa ? 'ON' : 'OFF'}</b></p>
-<button id="toggle">${info.twofa ? 'Turn 2FA off' : 'Turn 2FA on'}</button></div>
-<p class="muted">Change 2FA or unlink from WhatsApp with .2fa and .unlinkaccount.</p>
+  return shell('Profile', `<div class="profile-head"><h1>${esc(info.username)}</h1><p class="muted">Archangel System · your profile</p></div>
+<div class="frame">
+  <div class="rank"><span>Level: <b>${esc(info.level)}</b></span><span>BTG: <b>${esc(info.btg)}</b></span></div>
+  <div class="box" style="margin-top:12px"><p>Two-factor sign-in (WhatsApp code): <b id="tf">${info.twofa ? 'ON' : 'OFF'}</b></p>
+  <button id="toggle">${info.twofa ? 'Turn 2FA off' : 'Turn 2FA on'}</button></div>
+</div>
+<p class="muted" style="margin-top:14px">Change 2FA or unlink from WhatsApp with .2fa and .unlinkaccount. Send .profile in the bot to see your full card.</p>
 <form id="o" style="margin-top:16px"><button>Sign out</button></form><div id="msg" class="msg"></div>`,
   `document.getElementById('toggle').onclick=async()=>{const on=${info.twofa ? 'false' : 'true'};const r=await post('/api/2fa',{on});say(r.msg);if(r.ok)location.reload();};
-document.getElementById('o').onsubmit=async e=>{e.preventDefault();await post('/api/logout',{});location.href='/';};`);
+document.getElementById('o').onsubmit=async e=>{e.preventDefault();await post('/api/logout',{});location.href='/';};`, 'account');
 }
 
 function readToken(req) {

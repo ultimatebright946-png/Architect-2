@@ -55,10 +55,19 @@ function createExtra({ duels, challenges, matches, lobby }) {
     const me = vitals.ensure(store.player(sender.id, sender.name));
     const stand = require('../game/stands').standOf(me);
     store.save();
-    return require('../game/status_card').cardFor(me, () => true, {
+    const card = require('../game/status_card').cardFor(me, () => true, {
       standName: stand ? stand.name : undefined,
       mana: me.creator ? '∞' : me.mana,
     });
+    const extra = [
+      `Speciality: ${me.speciality || 'none'}`,
+      `Class: ${(me.classes || []).join(', ') || 'none'}`,
+      `Stand level: ${stand ? me.standLevel || 0 : 'none'}`,
+      me.creator ? 'HP ∞   MP ∞' : `HP ${me.hp}/${vitals.maxHp(me)}   MP ${me.mana}/${vitals.maxMp(me)}`,
+      `Honor: ${honor.honorOf(me)}`,
+      ...hunterLines(me),
+    ];
+    return [card, ...extra].join('\n');
   });
 
   // ---------- duels ----------
